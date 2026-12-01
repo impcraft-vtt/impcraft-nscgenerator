@@ -1,3 +1,4 @@
+import { T } from "./i18n.js";
 /**
  * Baut einen NPC komplett im Speicher und wendet die Advancements von
  * Volk, Hintergrund und Klasse an. Offene Wahlen werden als "specs"
@@ -34,7 +35,7 @@ function monsterFeatureSpec(mdata, monsterUuid, mode, profile, state) {
     else if (inList(keepN)) on = true;
     else if (isNatural) on = !profile;
     else on = passive && !/spellcasting|multiattack|legendary|lair/i.test(it.name);
-    const tag = passive ? "passiv" : (ACTIVATION_LABELS[actType] ?? (it.type === "weapon" ? "Angriff" : "aktiv"));
+    const tag = T(passive ? "passiv" : (ACTIVATION_LABELS[actType] ?? (it.type === "weapon" ? "Angriff" : "aktiv")));
     options.push({ value: it._id, label: `${it.name} (${tag})`, img: it.img, isItem: true, info: `${monsterUuid}.Item.${it._id}` });
     if (on) defaults.push(it._id);
   }
@@ -43,10 +44,10 @@ function monsterFeatureSpec(mdata, monsterUuid, mode, profile, state) {
   const selected = state.choices?.[key] ? state.choices[key].filter(v => valid.has(v)) : defaults;
   return {
     key, kind: "item", optional: true, count: options.length, options, selected,
-    title: mode === "base" ? "Monster-Merkmale & Aktionen" : "Volksmerkmale vom Monster",
+    title: T(mode === "base" ? "Monster-Merkmale & Aktionen" : "Volksmerkmale vom Monster"),
     source: mdata.name, sourceImg: mdata.img,
-    note: mode === "base" ? "Alles ist übernommen – abwählen, was dein NSC nicht haben soll."
-      : "Vorausgewählt sind die Volksmerkmale. Aktionen und Kampf-Merkmale bei Bedarf dazunehmen."
+    note: T(mode === "base" ? "Alles ist übernommen – abwählen, was dein NSC nicht haben soll."
+      : "Vorausgewählt sind die Volksmerkmale. Aktionen und Kampf-Merkmale bei Bedarf dazunehmen.")
   };
 }
 
@@ -65,12 +66,12 @@ function applyArt(temp, state) {
   // Biografie: Beruf, Fraktion, Gottheit
   const esc = v => String(v ?? "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
   const rows = [];
-  if (state.templateLabel) rows.push(["Beruf", state.templateLabel]);
-  if (state.factionLabel) rows.push(["Fraktion", state.factionLabel]);
-  if (state.deity) rows.push(["Gottheit", state.deityArea ? `${state.deity} (${state.deityArea})` : state.deity]);
+  if (state.templateLabel) rows.push([T("Beruf"), state.templateLabel]);
+  if (state.factionLabel) rows.push([T("Fraktion"), state.factionLabel]);
+  if (state.deity) rows.push([T("Gottheit"), state.deityArea ? `${state.deity} (${state.deityArea})` : state.deity]);
   const sub = temp.items.find(i => i.type === "subclass");
-  if (state.deity && sub) rows.push(["Domäne", sub.name]);
-  if (state.shop?.enabled && state.shop.name) rows.push(["Laden", state.shop.name]);
+  if (state.deity && sub) rows.push([T("Domäne"), sub.name]);
+  if (state.shop?.enabled && state.shop.name) rows.push([T("Laden"), state.shop.name]);
   if (rows.length) {
     const html = rows.map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join("");
     const old = temp._source.system?.details?.biography?.value ?? "";
@@ -193,7 +194,7 @@ async function itemChoiceOptionsRaw(adv, lvl) {
     const opts = DataStore.list("spell")
       .filter(s => (level === null || s.level === level) && (!ids || ids.has(s.identifier)))
       .map(s => ({ value: s.uuid, label: s.name, img: s.img, isItem: true, info: s.uuid, level: s.level }));
-    return { options: opts, isSpell: true, note: lists.length ? null : "Keine Zauberliste hinterlegt – alle Zauber dieses Grades werden angeboten." };
+    return { options: opts, isSpell: true, note: lists.length ? null : T("Keine Zauberliste hinterlegt – alle Zauber dieses Grades werden angeboten.") };
   }
   if (type === "feat") {
     const opts = DataStore.list("feat")
@@ -342,7 +343,7 @@ export async function buildNpc(state) {
 
   const addItem = async (uuid, extra = {}) => {
     const src = await fromUuid(uuid);
-    if (!src) throw new Error(`Nicht gefunden: ${uuid}`);
+    if (!src) throw new Error(T("Nicht gefunden: {uuid}", { uuid }));
     const data = foundry.utils.mergeObject(src.toObject(), extra);
     data._id = foundry.utils.randomID();
     foundry.utils.setProperty(data, "_stats.compendiumSource", uuid);
@@ -377,9 +378,9 @@ export async function buildNpc(state) {
                 const sel = (state.choices[baseKey] ?? []).filter(v => sizes.includes(v)).slice(0, 1);
                 if (sel.length) size = sel[0];
                 result.choices.push({
-                  key: baseKey, kind: "trait", title: "Größe", source: item.name, sourceImg: item.img,
+                  key: baseKey, kind: "trait", title: T("Größe"), source: item.name, sourceImg: item.img,
                   count: 1, options, selected: sel,
-                  note: sel.length ? null : `Noch nicht gewählt – vorläufig ${CONFIG.DND5E.actorSizes?.[fallback]?.label ?? fallback}.`
+                  note: sel.length ? null : T("Noch nicht gewählt – vorläufig {v}.", { v: CONFIG.DND5E.actorSizes?.[fallback]?.label ?? fallback })
                 });
               }
               await adv.apply(lvl, size ? { size } : {}, size ? {} : { initial: true });
@@ -450,7 +451,7 @@ export async function buildNpc(state) {
               const sel = [...new Set(state.choices[baseKey] ?? [])].filter(v => valid.has(v)).slice(0, count);
               sel.forEach(v => taken.add(v));
               takenByAdv.set(advKey, taken);
-              const lvlLabel = item.type === "feat" && lvl > 0 && Object.keys(adv.configuration?.choices ?? {}).length > 1 ? ` (Stufe ${lvl})` : "";
+              const lvlLabel = item.type === "feat" && lvl > 0 && Object.keys(adv.configuration?.choices ?? {}).length > 1 ? " " + T("(Stufe {lvl})", { lvl }) : "";
               result.choices.push({
                 key: baseKey, kind: "item", title: `${adv.title}${lvlLabel}`, source: item.name, sourceImg: item.img,
                 count, options, selected: sel, note, isSpell: !!isSpell
@@ -470,7 +471,7 @@ export async function buildNpc(state) {
               const valid = new Set(options.map(o => o.value));
               const sel = (state.choices[baseKey] ?? []).filter(v => valid.has(v)).slice(0, 1);
               result.choices.push({
-                key: baseKey, kind: "subclass", title: `${adv.title} (Stufe ${lvl})`, source: item.name,
+                key: baseKey, kind: "subclass", title: `${adv.title} ${T("(Stufe {lvl})", { lvl })}`, source: item.name,
                 sourceImg: item.img, count: 1, options, selected: sel
               });
               if (sel.length) await adv.apply(lvl, { uuid: sel[0] });
@@ -497,13 +498,13 @@ export async function buildNpc(state) {
                 const preview = autoAsiAssignments(temp, adv, priority);
                 const asiText = Object.entries(preview)
                   .map(([k, v]) => `+${v} ${CONFIG.DND5E.abilities[k]?.abbreviation?.toUpperCase?.() ?? k}`).join(", ") || "+2";
-                const options = [{ value: "__asi", label: `Attributswerterhöhung (${asiText})`, img: "icons/svg/upgrade.svg" }, ...featOpts];
+                const options = [{ value: "__asi", label: T("Attributswerterhöhung ({v})", { v: asiText }), img: "icons/svg/upgrade.svg" }, ...featOpts];
                 const valid = new Set(options.map(o => o.value));
                 const sel = (state.choices[baseKey] ?? []).filter(v => valid.has(v)).slice(0, 1);
                 result.choices.push({
-                  key: baseKey, kind: "item", title: `${epic ? "Epische Gabe" : "Attributserhöhung oder Talent"} (Stufe ${lvl})`,
+                  key: baseKey, kind: "item", title: T(epic ? "Epische Gabe (Stufe {lvl})" : "Attributserhöhung oder Talent (Stufe {lvl})", { lvl }),
                   source: item.name, sourceImg: item.img, count: 1, options, selected: sel,
-                  note: sel.length ? null : `Noch nicht gewählt – vorläufig automatische Erhöhung (${asiText}).`
+                  note: sel.length ? null : T("Noch nicht gewählt – vorläufig automatische Erhöhung ({v}).", { v: asiText })
                 });
                 const featUuid = sel[0] && sel[0] !== "__asi" ? sel[0] : null;
                 if (featUuid) {
@@ -529,9 +530,9 @@ export async function buildNpc(state) {
                 const text = Object.entries(assignments)
                   .map(([k, v]) => `+${v} ${CONFIG.DND5E.abilities[k]?.abbreviation?.toUpperCase?.() ?? k}`).join(", ");
                 result.choices.push({
-                  key: baseKey, kind: "info", title: adv.title || "Attributswerterhöhung", source: item.name,
+                  key: baseKey, kind: "info", title: adv.title || T("Attributswerterhöhung"), source: item.name,
                   sourceImg: item.img, count: 0, options: [], selected: [],
-                  note: text ? `Automatisch nach Primärattribut: ${text}` : "Keine Erhöhung möglich."
+                  note: text ? T("Automatisch nach Primärattribut: {v}", { v: text }) : T("Keine Erhöhung möglich.")
                 });
               }
               break;
@@ -583,7 +584,7 @@ export async function buildNpc(state) {
       if (temp.items.some(i => i._stats?.compendiumSource === uuid || i.flags?.core?.sourceId === uuid)) continue;
       const it = await addItem(uuid);
       await runAdvancements(it, [0, 1]);
-    } catch (e) { console.warn("NSC-Generator | Talent", uuid, e); result.warnings.push(`Talent: ${e.message}`); }
+    } catch (e) { console.warn("NSC-Generator | Talent", uuid, e); result.warnings.push(T("Talent: {msg}", { msg: e.message })); }
   }
   // Zusätzliche Monster-Merkmale aus der Bibliothek
   if (state.extraFeatures?.length) {
@@ -592,26 +593,26 @@ export async function buildNpc(state) {
       const add = [];
       for (const key of state.extraFeatures) {
         const f = getFeature(key);
-        if (!f) { result.warnings.push(`Merkmal nicht gefunden: ${key}`); continue; }
+        if (!f) { result.warnings.push(T("Merkmal nicht gefunden: {key}", { key })); continue; }
         if (temp.items.some(i => i.name === f.data.name)) continue;
         add.push(adaptMonsterItem(f.data, f.monster, temp.system.abilities));
       }
       if (add.length) { temp.updateSource({ items: add }); temp.reset(); }
-    } catch (e) { console.warn("NSC-Generator | Merkmale", e); result.warnings.push(`Merkmale: ${e.message}`); }
+    } catch (e) { console.warn("NSC-Generator | Merkmale", e); result.warnings.push(T("Merkmale: {msg}", { msg: e.message })); }
   }
 
   try {
     await planClassSpells(temp, state, result, hidden);
   } catch (e) {
     console.error(e);
-    result.warnings.push(`Zauber: ${e.message}`);
+    result.warnings.push(T("Zauber: {msg}", { msg: e.message }));
   }
 
   try {
     await applyEquipment(temp, state, result);
   } catch (e) {
     console.error(e);
-    result.warnings.push(`Ausrüstung: ${e.message}`);
+    result.warnings.push(T("Ausrüstung: {msg}", { msg: e.message }));
   }
 
   // Zusätzliche Fertigkeiten aus der Vorlage (Berufe)
@@ -643,7 +644,7 @@ export async function buildNpc(state) {
         const n = cls.system.levels ?? level;
         max = mHp + Math.max(1, die + (n - 1) * (die / 2 + 1) + n * conMod);
         temp.updateSource({ "system.attributes.hp.max": max });
-        result.warnings.push("Klassen-TP wurden manuell zu den Monster-TP addiert.");
+        result.warnings.push(T("Klassen-TP wurden manuell zu den Monster-TP addiert."));
       }
       temp.updateSource({ "system.attributes.hp.value": max });
       temp.reset();
@@ -682,7 +683,7 @@ export async function buildNpc(state) {
         "system.attributes.hp.max": max,
         "system.attributes.hp.formula": `${n}d${die}${conMod ? ` ${conMod > 0 ? "+" : "-"} ${Math.abs(n * conMod)}` : ""}`
       });
-      result.warnings.push("TP wurden manuell berechnet (System lieferte keine Klassen-TP).");
+      result.warnings.push(T("TP wurden manuell berechnet (System lieferte keine Klassen-TP)."));
     }
     temp.updateSource({ "system.attributes.hp.value": max });
     temp.reset();
@@ -771,7 +772,7 @@ async function planClassSpells(temp, state, result, hidden) {
     let list = SL?.forType?.(isSub ? "subclass" : "class", id);
     if (!list?.identifiers?.size && isSub) list = SL?.forType?.("class", "wizard");
     const ids = list?.identifiers ?? new Set();
-    if (!ids.size) { result.warnings.push(`Keine Zauberliste für ${caster.name} gefunden.`); continue; }
+    if (!ids.size) { result.warnings.push(T("Keine Zauberliste für {name} gefunden.", { name: caster.name })); continue; }
 
     const known = knownIds();
     const pool = DataStore.list("spell").filter(s => ids.has(s.identifier) && !known.has(s.identifier) && !hidden.has(s.badge));
@@ -782,9 +783,9 @@ async function planClassSpells(temp, state, result, hidden) {
 
     const groups = [
       { kind: "cantrips", count: cantrips, title: `Zaubertricks – ${caster.name}`, opts: pool.filter(s => s.level === 0) },
-      { kind: "prepared", count: prepared, title: `Vorbereitete Zauber – ${caster.name}`,
+      { kind: "prepared", count: prepared, title: T("Vorbereitete Zauber – {name}", { name: caster.name }),
         opts: pool.filter(s => s.level >= 1 && s.level <= maxLevel),
-        note: maxLevel ? `Grad 1 bis ${maxLevel}${abilityLabel ? ` · Zauberattribut ${abilityLabel}` : ""}` : "Noch keine Zauberplätze." }
+        note: maxLevel ? T("Grad 1 bis {n}", { n: maxLevel }) + (abilityLabel ? " · " + T("Zauberattribut {v}", { v: abilityLabel }) : "") : T("Noch keine Zauberplätze.") }
     ];
 
     for (const g of groups) {

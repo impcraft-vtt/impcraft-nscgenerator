@@ -6,14 +6,14 @@ export const MODULE_ID = "impcraft-nscgenerator";
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "useSystemSources", {
-    name: "Quellenauswahl des Systems verwenden",
-    hint: "Nutzt die Auswahl aus dnd5e „Configure Sources“. Aus: alle Item-Kompendien werden durchsucht.",
+    name: "NSCG.Settings.UseSystemSources.Name",
+    hint: "NSCG.Settings.UseSystemSources.Hint",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => DataStore.reset()
   });
   game.settings.register(MODULE_ID, "include2014", {
-    name: "Inhalte nach Regeln 2014 anzeigen",
-    hint: "Standardmäßig werden nur Inhalte nach den Regeln von 2024 angeboten.",
+    name: "NSCG.Settings.Include2014.Name",
+    hint: "NSCG.Settings.Include2014.Hint",
     scope: "world", config: true, type: Boolean, default: false,
     onChange: () => DataStore.reset()
   });
@@ -57,7 +57,7 @@ Hooks.once("init", () => {
     scope: "world", config: false, type: Boolean, default: false
   });
   game.settings.register(MODULE_ID, "folderName", {
-    name: "Ordner für erzeugte NSCs",
+    name: "NSCG.Settings.FolderName.Name",
     scope: "world", config: true, type: String, default: "NSC-Generator"
   });
 });
@@ -75,7 +75,7 @@ Hooks.on("renderActorDirectory", (app, html) => {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "impcraft-nscg-open";
-  btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> NSC-Generator`;
+  btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> ${game.i18n.localize("NSCG.Title")}`;
   btn.addEventListener("click", ev => {
     ev.preventDefault();
         NscGeneratorApp.open();

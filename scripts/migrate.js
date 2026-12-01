@@ -4,6 +4,8 @@
  * Client-Einstellungen (Völker-Häufigkeit, Ablauf, Quellen …) jeder Browser für sich.
  * Bestehende Werte unter der neuen ID werden nie überschrieben.
  */
+import { T } from "./i18n.js";
+
 const LEGACY_ID = "nsc-generator";
 const WORLD_KEYS = ["customTemplates", "nameLists", "artConfig", "nameFormat", "folderName", "useSystemSources", "include2014"];
 const CLIENT_KEYS = ["hiddenSources", "speciesWeights", "detailedFlow", "recentTemplates", "autoNames", "nameGender"];
@@ -57,9 +59,9 @@ export async function migrateLegacy(MODULE_ID) {
 
   if (moved.length) {
     console.log(`${MODULE_ID} | Aus ${LEGACY_ID} übernommen: ${moved.join(", ")}`);
-    ui.notifications.info(`NSC-Generator: Einstellungen aus der alten Version übernommen (${moved.length}). Das alte Modul „${LEGACY_ID}“ kann deaktiviert werden.`);
+    ui.notifications.info(T("NSC-Generator: Einstellungen aus der alten Version übernommen ({n}). Das alte Modul „{id}“ kann deaktiviert werden.", { n: moved.length, id: LEGACY_ID }));
   }
   if (game.user.isGM && game.modules.get(LEGACY_ID)?.active) {
-    ui.notifications.warn(`Das alte Modul „${LEGACY_ID}“ ist noch aktiv – bitte deaktivieren, sonst gibt es zwei NSC-Generator-Knöpfe.`, { permanent: true });
+    ui.notifications.warn(T("Das alte Modul „{id}“ ist noch aktiv – bitte deaktivieren, sonst gibt es zwei NSC-Generator-Knöpfe.", { id: LEGACY_ID }), { permanent: true });
   }
 }

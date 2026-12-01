@@ -1,4 +1,4 @@
-# Impcraft · NSC-Generator (v0.21.0)
+# Impcraft · NSC-Generator (v0.22.0)
 
 NSC-Generator für Foundry VTT V14 mit dnd5e 6.x. Erstellt NSCs als ganz normale NPC-Akteure aus deinen Kompendien – mit den Advancements des Systems, also so, wie auch ein Charakter aufgebaut wird.
 
@@ -18,6 +18,11 @@ Beim ersten Start übernimmt der neue Generator die Einstellungen des alten Modu
 - **Rolle:** rund 260 Berufe und Kampf-Archetypen in 21 Kategorien, eigene Vorlagen oder frei Hintergrund und Klasse. Vorlagen setzen nie das Volk.
 - **Übersicht:** Name und Bilder würfeln, Fraktion und Gottheit, HG, aufklappbare Attribute, Wahlen, Zauber, Ausrüstung, Talente & Merkmale. Erstellen einzeln, „& nächster“ oder als Stapel mit Variation.
 - **Verwaltung:** Token- und Portraitordner je Volk, Namenslisten (männlich, weiblich, Familie, Beinamen, Clan), Namensformat, Völker-Häufigkeit, Pantheon, eigene Vorlagen, Export/Import, Standards.
+
+## Sprachen
+Deutsch und Englisch. Die Sprache folgt der Foundry-Einstellung jedes Benutzers (Einstellungen › Sprache). Vorlagen erscheinen mit deutschem bzw. englischem Namen; Inhalte aus den Kompendien (Völker, Klassen, Zauber, Items) bleiben in der Sprache der Kompendien. Die Biografie-Zeilen (Beruf, Fraktion, Gottheit, Laden) schreibt der Generator in der Sprache des SL, der den NSC erstellt. Fehlt eine Übersetzung, steht der deutsche Text da.
+
+Für Entwicklung: `python3 tools/i18n-check.py` prüft, dass jeder Text in beiden Sprachdateien steht.
 
 ## Fraktionen und Pantheon
 - **Fraktionen** sind dnd5e-Akteure vom Typ „Fraktion“. In der Übersicht wählst du eine aus; beim Erstellen wird der NSC über die dnd5e-Funktion als Mitglied eingetragen. Damit erscheint er im Fraktionsbogen und im Campaign-Codex-Widget „Faction Renown“. Ränge setzt der Generator noch nicht – dnd5e speichert sie zwar, zeigt sie aber bisher nirgends an.
@@ -44,4 +49,5 @@ Bei jeder Händler-Rolle erscheint derselbe Abschnitt auch ohne die Kachel – d
 - Alle Spielinhalte (Völker, Klassen, Zauber, Monster, Items) kommen aus deinen eigenen Kompendien; das Modul enthält keine Regeltexte.
 
 ## Änderungen
+- **0.22.0** – Mehrsprachig Deutsch/Englisch (Sprachdateien `lang/de.json`, `lang/en.json`): gesamte Oberfläche, Meldungen, Dialoge, Einstellungen, Kategorien, Völkerprofile, Vorlagennamen, Biografie-Zeilen und Hinweise beim Aufbau · Prüfskript für die Sprachdateien.
 - **0.21.0** – Erste öffentliche Version unter dem Namen **impcraft-nscgenerator**: Look der Impcraft-Landingpage (Nachtblau, flache Goldlinien, eckige Kästen, Spectral) · Navigation mit eigenen Symbolen, im Fenster als Symbolleiste, ab 1300 px als breite Leiste · Umschalter Fenster/Vollbild · Laden eröffnen mit Impcraft · Händler (sobald dessen Schnittstelle `createMerchant` verfügbar ist) · Fraktionen über dnd5e-Fraktionsakteure mit Mitgliedschaft · eigenes Pantheon statt eingebauter Götter · keine Setting-Inhalte mehr im Modul · Export/Import aller Verwaltungsdaten · einmalige Übernahme der Einstellungen aus dem alten „nsc-generator“.

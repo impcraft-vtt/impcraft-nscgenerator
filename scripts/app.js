@@ -14,6 +14,7 @@ import { SPECIES_PROFILES } from "./species-profiles.js";
 import { generateName, NAME_CULTURES, cultureFor, parseNameList, DEFAULT_NAME_FORMAT, formatName, PROFILE_NAME_BASE, PROFILE_DEFAULTS } from "./names.js";
 import { loadFeatureLibrary, featureLibrary } from "./features.js";
 import { artConfig, scanFolder, pickArt, browseFor, listSubfolders, matchFolder, clearArtCache } from "./images.js";
+import { T, isGerman } from "./i18n.js";
 import { merchantApi, themeForTemplate, templatesForTheme, rollShopName } from "./shop.js";
 import { buildNpc, sample, isProficient, getProficiencies, suggestCR, formatCR, abilityPriority, profileById } from "./builder.js";
 
@@ -40,6 +41,20 @@ const DETAIL_IDS = ["basics", "species", "profession", "background", "class", "a
 const MONSTER_STEP = { label: "Monster", title: "Monster wählen", hint: "Der Statblock wird übernommen. Merkmale lassen sich in der Übersicht abwählen, Klasse und Hintergrund kommen optional in „Rolle“ obendrauf." };
 const ADMIN_STEP = { id: "admin", svg: "gear", label: "Verwaltung", icon: "fa-solid fa-gear", title: "Verwaltung",
   hint: "Token- und Portraitordner, Namenslisten, Völker-Häufigkeit, eigene Vorlagen und Standards." };
+let _localized = false;
+/** Feste Texte der Schritt-/Tab-Konstanten einmalig übersetzen (erst nach dem Laden der Sprachdateien möglich). */
+function localizeConstants() {
+  if (_localized) return;
+  _localized = true;
+  for (const o of [...STEPS, SHOP_STEP, MONSTER_STEP, ADMIN_STEP, ...ABILITY_METHODS, ...EQUIP_TABS, ...TEMPLATE_CATEGORIES, ...SPECIES_PROFILES])
+    for (const f of ["label", "title", "hint"]) if (typeof o[f] === "string") o[f] = T(o[f]);
+  for (const c of Object.values(NAME_CULTURES)) {
+    if (typeof c.label === "string") c.label = T(c.label);
+    if (typeof c.clanWord === "string") c.clanWord = T(c.clanWord);
+  }
+  // Vorlagen: deutscher Name aus NAMES_DE, sonst der englische
+  if (!isGerman()) for (const t of TEMPLATES) if (t.nameEn) t.name = t.nameEn;
+}
 const IDENTITY_FIELDS = { gender: null, tokenImg: null, portraitImg: null, artPending: false };
 const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 const POINT_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
@@ -110,17 +125,18 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const p = this.#instance.render({ force: true });
       p?.catch?.(err => {
         console.error("NSC-Generator | Fehler beim Rendern", err);
-        ui.notifications.error(`NSC-Generator: ${err.message} (Details in der Konsole, F12)`);
+        ui.notifications.error(T("NSC-Generator: {msg} (Details in der Konsole, F12)", { msg: err.message }));
       });
     } catch (err) {
       console.error("NSC-Generator | Fehler beim Öffnen", err);
-      ui.notifications.error(`NSC-Generator: ${err.message} (Details in der Konsole, F12)`);
+      ui.notifications.error(T("NSC-Generator: {msg} (Details in der Konsole, F12)", { msg: err.message }));
     }
     return this.#instance;
   }
 
   constructor(options = {}) {
     super(options);
+    localizeConstants();
     this.gen = {
       step: "basics", name: "", level: 3, cr: "2", crAuto: true,
       species: null, background: null, class: null,
@@ -182,7 +198,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "impcraft-nscgenerator-app",
     classes: ["nsc-generator"],
     tag: "div",
-    window: { title: "NSC-Generator", icon: "fa-solid fa-user-plus", resizable: true },
+    window: { title: "NSCG.Title", icon: "fa-solid fa-user-plus", resizable: true },
     position: { width: 1140, height: 800 },
     actions: {
       goStep: this._onGoStep,
@@ -308,7 +324,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async _prepareContext(options) {
-    if (!DataStore.byUuid.size) ui.notifications.info("NSC-Generator: Kompendien werden geladen …");
+    if (!DataStore.byUuid.size) ui.notifications.info(T("NSC-Generator: Kompendien werden geladen …"));
     await DataStore.load();
     const s = this.gen;
     if (s.artPending) await this._rollArt();
@@ -343,8 +359,8 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         species: mEntry
           ? { name: s.monsterMode === "base" ? `${mEntry.name} (Basis)` : (profileById(s.speciesProfile)?.label ?? mEntry.name), img: mEntry.img }
           : DataStore.get(s.species),
-        background: s.background === "none" ? { name: "Kein Hintergrund", img: "icons/svg/cancel.svg" } : DataStore.get(s.background),
-        class: s.class === "none" ? { name: "Keine Klasse", img: "icons/svg/cancel.svg" } : DataStore.get(s.class)
+        background: s.background === "none" ? { name: T("Kein Hintergrund"), img: "icons/svg/cancel.svg" } : DataStore.get(s.background),
+        class: s.class === "none" ? { name: T("Keine Klasse"), img: "icons/svg/cancel.svg" } : DataStore.get(s.class)
       },
       isBasics: s.step === "basics",
       isShop: s.step === "shop",
@@ -373,10 +389,10 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (ctx.isBasics) {
       const idx = [];
-      for (const e of DataStore.list("race").filter(e => !hiddenAll.has(e.badge))) idx.push({ name: e.name, img: e.img, type: "Volk", action: "select", kind: "race", uuid: e.uuid });
+      for (const e of DataStore.list("race").filter(e => !hiddenAll.has(e.badge))) idx.push({ name: e.name, img: e.img, type: T("Volk"), action: "select", kind: "race", uuid: e.uuid });
       for (const p of SPECIES_PROFILES) { const m = DataStore.findMonster(p, hiddenAll); if (m) idx.push({ name: p.label, img: m.img, type: "Monstervolk", action: "select", kind: "profile", uuid: m.uuid, profile: p.id }); }
-      for (const t of this._allTemplates()) idx.push({ name: t.name, alt: t.nameEn, icon: t.icon, type: t.group === "archetype" ? "Archetyp" : t.group === "custom" ? "Eigene Vorlage" : "Beruf", action: "applyTemplate", id: t.id });
-      for (const m of DataStore.list("monster").filter(m => !hiddenAll.has(m.badge))) idx.push({ name: m.name, img: m.img, type: `Monster · HG ${formatCR(m.cr)}`, action: "select", kind: "monster", uuid: m.uuid, path: "monster" });
+      for (const t of this._allTemplates()) idx.push({ name: t.name, alt: t.nameEn, icon: t.icon, type: t.group === "archetype" ? T("Archetyp") : t.group === "custom" ? T("Eigene Vorlage") : T("Beruf"), action: "applyTemplate", id: t.id });
+      for (const m of DataStore.list("monster").filter(m => !hiddenAll.has(m.badge))) idx.push({ name: m.name, img: m.img, type: `Monster · ${T("HG")} ${formatCR(m.cr)}`, action: "select", kind: "monster", uuid: m.uuid, path: "monster" });
       ctx.searchIndex = idx;
     }
 
@@ -384,7 +400,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const all = this._allTemplates();
       ctx.shopThemes = this._merchantThemes().map(th => {
         const roles = templatesForTheme(th.key, all);
-        return { ...th, active: s.shop?.theme === th.key, roles: roles.slice(0, 4).map(t => t.name).join(", ") || "Rolle frei wählen",
+        return { ...th, active: s.shop?.theme === th.key, roles: roles.slice(0, 4).map(t => t.name).join(", ") || T("Rolle frei wählen"),
           more: roles.length > 4 ? `+${roles.length - 4}` : "" };
       });
     }
@@ -395,7 +411,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const groups = [
         { id: "profession", label: "Berufe" }, { id: "archetype", label: "Kampf-Archetypen" }, { id: "custom", label: "Eigene" }
       ].map(g => ({ ...g, count: all.filter(t => t.group === g.id).length, active: g.id === s.tplGroup }));
-      groups.push({ id: "free", label: "Frei", count: "", active: s.tplGroup === "free", icon: "fa-solid fa-sliders" });
+      groups.push({ id: "free", label: T("Frei"), count: "", active: s.tplGroup === "free", icon: "fa-solid fa-sliders" });
       ctx.isFree = s.tplGroup === "free";
       const recent = game.settings.get(MODULE_ID, "recentTemplates") ?? [];
       ctx.recentTemplates = recent.map(id => all.find(t => t.id === id)).filter(Boolean).slice(0, 6);
@@ -410,7 +426,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         .map(t => ({
           ...t, active: t.id === s.template, custom: t.group === "custom",
           sub: t.class ? `${clsName(t.class)} ${t.level?.[0]}${t.level?.[1] !== t.level?.[0] ? `–${t.level?.[1]}` : ""}`
-            : `ohne Klasse${t.cr ? ` · HG ${t.cr}` : ""}`
+            : `${T("ohne Klasse")}${t.cr ? ` · ${T("HG")} ${t.cr}` : ""}`
         }));
       if (s.shopFlow && s.shop?.theme) {
         const fit = templatesForTheme(s.shop.theme, all);
@@ -421,7 +437,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
           ctx.templates = all.filter(t => ids.has(t.id)).sort((a, b) => a.name.localeCompare(b.name, "de")).map(t => ({
             ...t, active: t.id === s.template, custom: t.group === "custom",
             sub: t.class ? `${clsName(t.class)} ${t.level?.[0]}${t.level?.[1] !== t.level?.[0] ? `–${t.level?.[1]}` : ""}`
-              : `ohne Klasse${t.cr ? ` · HG ${t.cr}` : ""}`
+              : `${T("ohne Klasse")}${t.cr ? ` · ${T("HG")} ${t.cr}` : ""}`
           }));
         }
       }
@@ -448,16 +464,16 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const profilesAvail = SPECIES_PROFILES.map(p => ({ p, m: DataStore.findMonster(p, hidden) })).filter(x => x.m);
       const monsters = DataStore.list("monster").filter(m => !hidden.has(m.badge));
       ctx.speciesTabs = [
-        { id: "species", label: "Völker", icon: "fa-solid fa-person", count: DataStore.list("race").filter(e => !hidden.has(e.badge)).length },
-        { id: "profiles", label: "Monstervölker", icon: "fa-solid fa-mask", count: profilesAvail.length },
-        { id: "monsters", label: "Alle Monster", icon: "fa-solid fa-dragon", count: monsters.length }
+        { id: "species", label: T("Völker"), icon: "fa-solid fa-person", count: DataStore.list("race").filter(e => !hidden.has(e.badge)).length },
+        { id: "profiles", label: T("Monstervölker"), icon: "fa-solid fa-mask", count: profilesAvail.length },
+        { id: "monsters", label: T("Alle Monster"), icon: "fa-solid fa-dragon", count: monsters.length }
       ].map(t => ({ ...t, active: t.id === s.speciesTab }));
       if (s.path === "monster") ctx.speciesTabs = null;
       ctx.isSpeciesTab = s.speciesTab === "species";
       if (mEntry) ctx.activeMonster = { name: mEntry.name, img: mEntry.img, isBase: s.monsterMode === "base",
         profileLabel: profileById(s.speciesProfile)?.label ?? null };
       if (s.speciesTab === "profiles") {
-        ctx.monsterHint = "Monstervölker übernehmen Größe, Typ, Bewegung, Sinne, Sprachen, Resistenzen und die Volksmerkmale des Monsters. Werte, Klasse und Hintergrund laufen nach den normalen Regeln. Der Würfel baut einen kompletten NSC nach dem Profil.";
+        ctx.monsterHint = T("Monstervölker übernehmen Größe, Typ, Bewegung, Sinne, Sprachen, Resistenzen und die Volksmerkmale des Monsters. Werte, Klasse und Hintergrund laufen nach den normalen Regeln. Der Würfel baut einen kompletten NSC nach dem Profil.");
         const cards = profilesAvail.map(({ p, m }) => ({
           uuid: m.uuid, name: p.label, img: m.img, type: "profile", profileId: p.id, badge: m.badge, canRoll: true,
           tags: [m.name, TYPE_LABEL(m.creatureType), SIZE_LABEL(m.size)].filter(Boolean),
@@ -467,16 +483,16 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ctx.empty = !cards.length;
       } else if (s.speciesTab === "monsters") {
         ctx.monsterMode = s.monsterMode;
-        if (s.path !== "monster") ctx.monsterHint = "Diese Monster werden als Volk genutzt (Volksmerkmale, Werte nach Regeln). Einen Statblock abwandeln: Start → „Monster abwandeln“.";
+        if (s.path !== "monster") ctx.monsterHint = T("Diese Monster werden als Volk genutzt (Volksmerkmale, Werte nach Regeln). Einen Statblock abwandeln: Start → „Monster abwandeln“.");
         ctx.monsterModes = null && [
-          { id: "species", label: "Als Volk", icon: "fa-solid fa-person", hint: "Nur Volksmerkmale – Werte, Klasse und Hintergrund nach Regeln" },
-          { id: "base", label: "Als Basis", icon: "fa-solid fa-dragon", hint: "Statblock übernehmen und abwandeln – Klasse und Hintergrund kommen obendrauf" }
+          { id: "species", label: T("Als Volk"), icon: "fa-solid fa-person", hint: T("Nur Volksmerkmale – Werte, Klasse und Hintergrund nach Regeln") },
+          { id: "base", label: T("Als Basis"), icon: "fa-solid fa-dragon", hint: T("Statblock übernehmen und abwandeln – Klasse und Hintergrund kommen obendrauf") }
         ].map(m => ({ ...m, active: m.id === s.monsterMode }));
         const types = [...new Set(monsters.map(m => m.creatureType).filter(Boolean))].sort();
         ctx.monsterTypes = types.map(t => ({ id: t, label: TYPE_LABEL(t), active: t === s.monsterType }));
         const cards = monsters.filter(m => !s.monsterType || m.creatureType === s.monsterType).map(m => ({
           ...m, type: "monster",
-          tags: [`HG ${formatCR(m.cr)}`, TYPE_LABEL(m.creatureType), SIZE_LABEL(m.size)].filter(Boolean),
+          tags: [`${T("HG")} ${formatCR(m.cr)}`, TYPE_LABEL(m.creatureType), SIZE_LABEL(m.size)].filter(Boolean),
           selected: s.monster === m.uuid && !s.speciesProfile
         }));
         ctx.sections = [{ label: null, cards }];
@@ -508,8 +524,8 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
           label: "Ohne",
           cards: [{
             uuid: "none", type: gridKind, none: true, badge: "",
-            name: gridKind === "class" ? "Keine Klasse" : "Kein Hintergrund",
-            tags: [gridKind === "class" ? "Statblock-NSC" : "Nur Volk"],
+            name: gridKind === "class" ? T("Keine Klasse") : T("Kein Hintergrund"),
+            tags: [gridKind === "class" ? T("Statblock-NSC") : T("Nur Volk")],
             selected: current === "none"
           }]
         });
@@ -518,8 +534,8 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ctx.searchValue = s.search[gridKind] ?? "";
       ctx.empty = !cards.length;
       if (s.step === "profession") ctx.freeSubs = [
-        { id: "background", label: "Hintergrund", icon: "fa-solid fa-scroll", value: ctx.summary.background?.name },
-        { id: "class", label: "Klasse", icon: "fa-solid fa-hat-wizard", value: ctx.summary.class?.name }
+        { id: "background", label: T("Hintergrund"), icon: "fa-solid fa-scroll", value: ctx.summary.background?.name },
+        { id: "class", label: T("Klasse"), icon: "fa-solid fa-hat-wizard", value: ctx.summary.class?.name }
       ].map(x => ({ ...x, active: x.id === s.freeSub }));
     }
 
@@ -544,9 +560,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ctx.faith = {
           show: true,
           hasPantheon: deities().length > 0, isDivine,
-          deities: [{ value: "", label: "— keine —" }, ...deities().map(d => ({ value: d.deity, label: d.area ? `${d.deity} – ${d.area}` : d.deity, selected: d.deity === s.deity }))],
+          deities: [{ value: "", label: T("— keine —") }, ...deities().map(d => ({ value: d.deity, label: d.area ? `${d.deity} – ${d.area}` : d.deity, selected: d.deity === s.deity }))],
           hasFactions: factionActors().length > 0,
-          factions: [{ value: "", label: "— keine —" }, ...factionActors().map(a => ({ value: a.uuid, label: a.name, selected: a.uuid === s.factionUuid }))],
+          factions: [{ value: "", label: T("— keine —") }, ...factionActors().map(a => ({ value: a.uuid, label: a.name, selected: a.uuid === s.factionUuid }))],
           deity: s.deity, area: s.deityArea, domain: isDivine ? sub?.name : null
         };
         ctx.shopSection = this._prepareShopSection();
@@ -560,7 +576,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ctx.hub.abilLine = Object.entries(pv.actor.system.abilities ?? {}).map(([k, a]) => `${k.toUpperCase()} ${a.value}`).join(" · ");
         ctx.hub.equipLine = `RK ${ctx.equip?.ac ?? "?"} · ${ctx.equip?.equipped?.length ?? 0} angelegt · ${ctx.equip?.gold ?? 0} GM`;
         const spellCount = pv.actor.items.filter(i => i.type === "spell").length;
-        ctx.hub.spellLine = spellCount ? `${spellCount} Zauber` : "keine Zauber";
+        ctx.hub.spellLine = spellCount ? T("{n} Zauber", { n: spellCount }) : T("keine Zauber");
       }
       // Live-Statblock in der Seitenleiste
       const a = pv.actor;
@@ -614,8 +630,8 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   _prepareExtras(pv, hidden) {
     const s = this.gen;
     const CATS = [
-      { id: "origin", label: "Herkunft" }, { id: "general", label: "Allgemein" }, { id: "fightingStyle", label: "Kampfstil" },
-      { id: "epicBoon", label: "Epic Boon" }, { id: "dragonmark", label: "Drachenmal" }, { id: "other", label: "Sonstige" }
+      { id: "origin", label: T("Herkunft") }, { id: "general", label: T("Allgemein") }, { id: "fightingStyle", label: T("Kampfstil") },
+      { id: "epicBoon", label: "Epic Boon" }, { id: "dragonmark", label: T("Drachenmal") }, { id: "other", label: T("Sonstige") }
     ];
     const feats = DataStore.list("feat").filter(f => f.subtype === "feat" && !hidden.has(f.badge));
     const catOf = f => CATS.some(c => c.id === f.featSubtype) ? f.featSubtype : "other";
@@ -624,7 +640,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const featCats = CATS.map(c => ({ ...c, count: feats.filter(f => catOf(f) === c.id).length, active: c.id === s.featCat })).filter(c => c.count);
     const featRows = feats.filter(f => catOf(f) === s.featCat).sort((a, b) => a.name.localeCompare(b.name, "en")).map(f => ({
       uuid: f.uuid, name: f.name, img: f.img, badge: f.badge,
-      prereq: f.prereqLevel ? `Stufe ${f.prereqLevel}+` : "", prereqWarn: f.prereqLevel && f.prereqLevel > level && !!(s.class && s.class !== "none"),
+      prereq: f.prereqLevel ? T("Stufe {n}+", { n: f.prereqLevel }) : "", prereqWarn: f.prereqLevel && f.prereqLevel > level && !!(s.class && s.class !== "none"),
       selected: s.extraFeats.includes(f.uuid), owned: !s.extraFeats.includes(f.uuid) && have.has(f.name)
     }));
     const lib = featureLibrary();
@@ -646,7 +662,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       isFeats: s.extraTab === "feats", featCats, featRows,
       libLoaded: !!lib, featureRows, featureCount: lib?.length ?? 0,
       featureFilters: [{ id: "all", label: "Alle" }, { id: "passive", label: "Passiv" }, { id: "active", label: "Aktiv" }].map(f => ({ ...f, active: f.id === s.featureFilter })),
-      chosen, line: chosen.length ? `${s.extraFeats.length} Talent(e) · ${s.extraFeatures.length} Merkmal(e)` : "keine zusätzlichen",
+      chosen, line: chosen.length ? T("{f} Talent(e) · {m} Merkmal(e)", { f: s.extraFeats.length, m: s.extraFeatures.length }) : T("keine zusätzlichen"),
       open: this._ui.open?.extras
     };
   }
@@ -667,18 +683,18 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (r.token) {
         const sc = await scanFolder(r.token, cfg.source);
         const total = sc.m.length + sc.f.length + sc.n.length;
-        r.tokenInfo = total ? label(sc) : "keine Bilder gefunden"; r.tokenEmpty = !total;
+        r.tokenInfo = total ? label(sc) : T("keine Bilder gefunden"); r.tokenEmpty = !total;
         r.preview = sc.m[0] ?? sc.f[0] ?? sc.n[0] ?? null;
       }
       if (r.portrait) {
         const sc = await scanFolder(r.portrait, cfg.source);
         const total = sc.m.length + sc.f.length + sc.n.length;
-        r.portraitInfo = total ? label(sc) : "keine Bilder gefunden"; r.portraitEmpty = !total;
+        r.portraitInfo = total ? label(sc) : T("keine Bilder gefunden"); r.portraitEmpty = !total;
       }
     }));
     const lists = game.settings.get(MODULE_ID, "nameLists") ?? {};
     const mkCulture = (key, label, c, extra = {}) => {
-      const parts = [["male", "Vornamen männlich"], ["female", "Vornamen weiblich"], ["family", "Familiennamen"], ["epithet", "Beinamen"], ["clan", "Clannamen"]].map(([p, l]) => ({
+      const parts = [["male", T("Vornamen männlich")], ["female", T("Vornamen weiblich")], ["family", T("Familiennamen")], ["epithet", T("Beinamen")], ["clan", T("Clannamen")]].map(([p, l]) => ({
         p, label: l, field: `${key}.${p}`, value: lists[key]?.[p] ?? "", count: parseNameList(lists[key]?.[p]).length
       }));
       const builtIn = { male: true, female: true, family: !!c.family, epithet: true, clan: !!c.clan };
@@ -688,7 +704,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
         epithetChance: lists[key]?.epithetChance ?? (c.epithetChance ?? 20),
         clanChance: lists[key]?.clanChance ?? (c.clanChance ?? 50),
         familyChance: lists[key]?.familyChance ?? (c.familyChance ?? 100),
-        clanBuiltIn: !!c.clan, clanWord: lists[key]?.clanWord ?? "", clanWordDefault: c.clanWord ?? "vom Clan", ...extra
+        clanBuiltIn: !!c.clan, clanWord: lists[key]?.clanWord ?? "", clanWordDefault: c.clanWord ?? T("vom Clan"), ...extra
       };
     };
     const cultures = Object.entries(NAME_CULTURES).filter(([k]) => k !== "monster").map(([key, c]) => mkCulture(key, c.label, c));
@@ -702,7 +718,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     });
     const custom = (game.settings.get(MODULE_ID, "customTemplates") ?? []).map(t => ({
-      id: t.id, name: t.name, sub: [DataStore.byIdentifier("class", [t.class])[0]?.name ?? (t.class ? t.class : "ohne Klasse"), t.level?.[0]].filter(Boolean).join(" ")
+      id: t.id, name: t.name, sub: [DataStore.byIdentifier("class", [t.class])[0]?.name ?? (t.class ? t.class : T("ohne Klasse")), t.level?.[0]].filter(Boolean).join(" ")
     }));
     return {
       base: cfg.base ?? "", ring: !!cfg.ring, rows, configured: rows.filter(r => r.token || r.portrait).length,
@@ -711,7 +727,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       pantheonCount: (game.settings.get(MODULE_ID, "pantheon") ?? []).length,
       factionCount: factionActors().length,
       nameFormat: game.settings.get(MODULE_ID, "nameFormat") || DEFAULT_NAME_FORMAT,
-      formatExample: formatName(game.settings.get(MODULE_ID, "nameFormat") || DEFAULT_NAME_FORMAT, { given: "Alrik", epithet: "the Bearkiller", family: "Lantos", clan: "Loveland", clanWord: "vom Clan" }),
+      formatExample: formatName(game.settings.get(MODULE_ID, "nameFormat") || DEFAULT_NAME_FORMAT, { given: "Alrik", epithet: "the Bearkiller", family: "Lantos", clan: "Loveland", clanWord: T("vom Clan") }),
       formatExampleShort: formatName(game.settings.get(MODULE_ID, "nameFormat") || DEFAULT_NAME_FORMAT, { given: "Alrik", family: "Lantos" })
     };
   }
@@ -842,7 +858,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const s = this.gen;
     const hidden = new Set(s.hiddenSources ?? []);
     const m = DataStore.findMonster(profile, hidden) ?? DataStore.findMonster(profile);
-    if (!m) { ui.notifications.warn(`Kein passendes Monster für „${profile.label}“ in den Kompendien.`); return false; }
+    if (!m) { ui.notifications.warn(T("Kein passendes Monster für „{name}“ in den Kompendien.", { name: profile.label })); return false; }
     Object.assign(s, { ...MONSTER_FIELDS, monster: m.uuid, monsterMode: "species", speciesProfile: profile.id, species: null,
       template: null, templateLabel: "", prefs: null, profileRolled: true, speciesLocked: true });
     this._speciesChanged();
@@ -945,9 +961,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ground: th?.ground ?? "#0D1729",
       services: (th?.serviceNames ?? []).join(", "),
       themes: themes.map(t => ({ value: t.key, label: t.name, selected: t.key === s.shop.theme })),
-      templates: [{ value: "", label: "— keine (Theme-Standard) —" }, ...tpls.map(t => ({ value: t.id, label: t.name, selected: t.id === s.shop.template }))],
+      templates: [{ value: "", label: T("— keine (Theme-Standard) —") }, ...tpls.map(t => ({ value: t.id, label: t.name, selected: t.id === s.shop.template }))],
       hasTemplates: tpls.length > 0,
-      summary: s.shop.enabled ? `${th?.name ?? s.shop.theme} · ${s.shop.name}` : "wird kein Händler"
+      summary: s.shop.enabled ? `${th?.name ?? s.shop.theme} · ${s.shop.name}` : T("wird kein Händler")
     };
   }
 
@@ -958,7 +974,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       await faction.system.addMember(actor);
     } catch (err) {
       console.error(`${MODULE_ID} | Fraktions-Mitgliedschaft fehlgeschlagen`, err);
-      ui.notifications.warn(`„${actor.name}“ konnte nicht als Mitglied eingetragen werden – Details in der Konsole (F12).`);
+      ui.notifications.warn(T("„{name}“ konnte nicht als Mitglied eingetragen werden – Details in der Konsole (F12).", { name: actor.name }));
     }
   }
 
@@ -971,7 +987,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       return true;
     } catch (err) {
       console.error(`${MODULE_ID} | Händler konnte nicht eingerichtet werden`, err);
-      ui.notifications.warn(`Laden für „${actor.name}“ konnte nicht eingerichtet werden – Details in der Konsole (F12).`);
+      ui.notifications.warn(T("Laden für „{name}“ konnte nicht eingerichtet werden – Details in der Konsole (F12).", { name: actor.name }));
       return false;
     }
   }
@@ -985,7 +1001,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       return { name: name.trim(), domain: rest.join("|").trim() };
     }).filter(d => d.name);
     await game.settings.set(MODULE_ID, "pantheon", list);
-    ui.notifications.info(`Pantheon gespeichert: ${list.length} Gottheit(en).`);
+    ui.notifications.info(T("Pantheon gespeichert: {n} Gottheit(en).", { n: list.length }));
     this.render();
   }
 
@@ -1004,13 +1020,13 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const file = input.files?.[0];
       if (!file) return;
       let data;
-      try { data = JSON.parse(await file.text()); } catch { return ui.notifications.error("Die Datei ist kein gültiges JSON."); }
-      if (!data?.world && !data?.client) return ui.notifications.error("Keine NSC-Generator-Daten in der Datei gefunden.");
+      try { data = JSON.parse(await file.text()); } catch { return ui.notifications.error(T("Die Datei ist kein gültiges JSON.")); }
+      if (!data?.world && !data?.client) return ui.notifications.error(T("Keine NSC-Generator-Daten in der Datei gefunden."));
       const mode = await foundry.applications.api.DialogV2.wait({
-        window: { title: "NSC-Generator · Import" },
-        content: `<p>Wie sollen die Daten aus <strong>${foundry.utils.escapeHTML(file.name)}</strong> übernommen werden?</p>
-          <p><strong>Ergänzen:</strong> Bestehendes bleibt, Neues kommt dazu (gleiche Einträge werden überschrieben).<br><strong>Ersetzen:</strong> Die Bereiche aus der Datei ersetzen deine jetzigen komplett.</p>`,
-        buttons: [{ action: "merge", label: "Ergänzen", default: true }, { action: "replace", label: "Ersetzen" }, { action: "cancel", label: "Abbrechen" }],
+        window: { title: T("NSC-Generator · Import") },
+        content: `<p>${T("Wie sollen die Daten aus {file} übernommen werden?", { file: `<strong>${foundry.utils.escapeHTML(file.name)}</strong>` })}</p>
+          <p><strong>${T("Ergänzen")}:</strong> ${T("Bestehendes bleibt, Neues kommt dazu (gleiche Einträge werden überschrieben).")}<br><strong>${T("Ersetzen")}:</strong> ${T("Die Bereiche aus der Datei ersetzen deine jetzigen komplett.")}</p>`,
+        buttons: [{ action: "merge", label: T("Ergänzen"), default: true }, { action: "replace", label: T("Ersetzen") }, { action: "cancel", label: T("Abbrechen") }],
         rejectClose: false
       });
       if (!mode || mode === "cancel") return;
@@ -1038,7 +1054,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       await apply(EXPORT_CLIENT, data.client);
       clearArtCache();
       this.gen.speciesWeights = { ...(game.settings.get(MODULE_ID, "speciesWeights") ?? {}) };
-      ui.notifications.info(`Import abgeschlossen: ${n} Bereich(e) übernommen.`);
+      ui.notifications.info(T("Import abgeschlossen: {n} Bereich(e) übernommen.", { n }));
       this.render();
     });
     input.click();
@@ -1264,7 +1280,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const slots = Object.entries(sys.spells ?? {}).filter(([, v]) => v?.max)
       .map(([k, v]) => ({ label: k.replace("spell", "Grad "), max: v.max }));
-    const typeLabels = { race: "Volk", background: "Hintergrund", class: "Klasse", subclass: "Unterklasse", feat: "Merkmale", spell: "Zauber", weapon: "Waffen", equipment: "Ausrüstung", consumable: "Verbrauchsgüter", tool: "Werkzeug", loot: "Wertgegenstände", container: "Behälter" };
+    const typeLabels = { race: T("Volk"), background: T("Hintergrund"), class: T("Klasse"), subclass: T("Unterklasse"), feat: T("Merkmale"), spell: T("Zauber"), weapon: T("Waffen"), equipment: T("Ausrüstung"), consumable: T("Verbrauchsgüter"), tool: T("Werkzeug"), loot: T("Wertgegenstände"), container: T("Behälter") };
     const groups = new Map();
     for (const it of actor.items) {
       const g = groups.get(it.type) ?? { label: typeLabels[it.type] ?? it.type, items: [] };
@@ -1307,7 +1323,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const sys = doc.system ?? {};
       const description = await TE.enrichHTML(sys.details?.biography?.value ?? "", { relativeTo: doc, secrets: false });
       const hp = sys.attributes?.hp ?? {};
-      const tags = [`HG ${formatCR(Number(sys.details?.cr) || 0)}`, TYPE_LABEL(sys.details?.type?.value), SIZE_LABEL(sys.traits?.size),
+      const tags = [`${T("HG")} ${formatCR(Number(sys.details?.cr) || 0)}`, TYPE_LABEL(sys.details?.type?.value), SIZE_LABEL(sys.traits?.size),
         `TP ${hp.max ?? "?"}${hp.formula ? ` (${hp.formula})` : ""}`, `RK ${sys.attributes?.ac?.value ?? sys.attributes?.ac?.flat ?? "?"}`].filter(Boolean);
       const abil = Object.entries(CONFIG.DND5E.abilities).map(([k, c]) => `${c.abbreviation?.toUpperCase?.() ?? k} ${sys.abilities?.[k]?.value ?? 10}`).join(" · ");
       const advancements = doc.items.filter(i => ["feat", "weapon", "spell"].includes(i.type)).map(i => ({
@@ -1775,13 +1791,13 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async _onLoadFeatures() {
-    const n = ui.notifications.info("Monster-Merkmale werden eingelesen … (einmalig)", { permanent: true });
+    const n = ui.notifications.info(T("Monster-Merkmale werden eingelesen … (einmalig)"), { permanent: true });
     try {
       const lib = await loadFeatureLibrary({ include2014: game.settings.get(MODULE_ID, "include2014") });
-      ui.notifications.info(`${lib.length} Merkmale geladen.`);
+      ui.notifications.info(T("{n} Merkmale geladen.", { n: lib.length }));
     } catch (e) {
       console.error(e);
-      ui.notifications.error(`Merkmale konnten nicht geladen werden: ${e.message}`);
+      ui.notifications.error(T("Merkmale konnten nicht geladen werden: {msg}", { msg: e.message }));
     } finally {
       try { n?.remove?.(); ui.notifications.remove?.(n); } catch (e) { /* egal */ }
     }
@@ -1841,7 +1857,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async _onAdminAuto() {
     const cfg = artConfig();
-    if (!cfg.base) return ui.notifications.warn("Bitte zuerst einen Basisordner wählen.");
+    if (!cfg.base) return ui.notifications.warn(T("Bitte zuerst einen Basisordner wählen."));
     clearArtCache();
     const hidden = new Set(this.gen.hiddenSources ?? []);
     const cands = DataStore.list("race").filter(e => !hidden.has(e.badge)).map(e => ({ key: e.identifier, name: e.name }));
@@ -1858,9 +1874,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       assign[key] = { token: tokenDir ?? sub.path, ...(portraitDir ? { portrait: portraitDir } : {}) };
       found.push(sub.name);
     }
-    if (!found.length) return ui.notifications.warn("Keine Unterordner erkannt. Erwartet z. B. dwarf/, elf/, goblin/ (auch deutsch: zwerg/, elfen/).");
+    if (!found.length) return ui.notifications.warn(T("Keine Unterordner erkannt. Erwartet z. B. dwarf/, elf/, goblin/ (auch deutsch: zwerg/, elfen/)."));
     await this._saveArt(c => { for (const [k, v] of Object.entries(assign)) c.species[k] = { ...(c.species[k] ?? {}), ...v }; });
-    ui.notifications.info(`${found.length} Ordner zugeordnet: ${found.join(", ")}`);
+    ui.notifications.info(T("{n} Ordner zugeordnet: {list}", { n: found.length, list: found.join(", ") }));
   }
 
   static _onAdminRescan() {
@@ -1884,7 +1900,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     await game.settings.set(MODULE_ID, "nameLists", out);
     const n = Object.values(out).flatMap(v => Object.values(v)).filter(v => typeof v === "string").reduce((a, t) => a + parseNameList(t).length, 0);
-    ui.notifications.info(`Namenslisten gespeichert (${n} eigene Namen).`);
+    ui.notifications.info(T("Namenslisten gespeichert ({n} eigene Namen).", { n }));
     this.render();
   }
 
@@ -1893,9 +1909,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const tpl = list.find(t => t.id === target.dataset.id);
     if (!tpl) return;
     const name = await foundry.applications.api.DialogV2.prompt({
-      window: { title: "Vorlage umbenennen" },
+      window: { title: T("Vorlage umbenennen") },
       content: `<input type="text" name="tplname" value="${foundry.utils.escapeHTML?.(tpl.name) ?? tpl.name}" autofocus>`,
-      ok: { label: "Speichern", callback: (e, b) => b.form.elements.tplname.value }, rejectClose: false
+      ok: { label: T("Speichern"), callback: (e, b) => b.form.elements.tplname.value }, rejectClose: false
     });
     if (!name) return;
     tpl.name = name;
@@ -1905,7 +1921,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async _onRerollArt() {
     await this._rollArt(new Set([this.gen.tokenImg].filter(Boolean)));
-    if (!this.gen.tokenImg && !this.gen.portraitImg) ui.notifications.info("Für dieses Volk ist kein Bildordner hinterlegt (Verwaltung → Bilder).");
+    if (!this.gen.tokenImg && !this.gen.portraitImg) ui.notifications.info(T("Für dieses Volk ist kein Bildordner hinterlegt (Verwaltung → Bilder)."));
     this.render();
   }
 
@@ -1925,22 +1941,21 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async _onEditNameLists() {
     const lists = foundry.utils.deepClone(game.settings.get(MODULE_ID, "nameLists") ?? {});
     const esc = v => foundry.utils.escapeHTML?.(String(v ?? "")) ?? String(v ?? "").replace(/</g, "&lt;");
-    const parts = [["male", "Männlich"], ["female", "Weiblich"], ["family", "Familie / Clan"]];
+    const parts = [["male", T("Männlich")], ["female", T("Weiblich")], ["family", T("Familie / Clan")]];
     const blocks = Object.entries(NAME_CULTURES).map(([key, c]) => {
       const counts = parts.map(([p]) => parseNameList(lists[key]?.[p]).length);
       const total = counts.reduce((a, b) => a + b, 0);
-      return `<details class="nscg-namelist"><summary><strong>${c.label}</strong> ${total ? `<span class="nscg-tag">${counts.join(" / ")} eigene</span>` : `<span class="hint">Generator</span>`}</summary>
+      return `<details class="nscg-namelist"><summary><strong>${c.label}</strong> ${total ? `<span class="nscg-tag">${counts.join(" / ")} ${T("eigene")}</span>` : `<span class="hint">${T("Generator")}</span>`}</summary>
         <div class="nscg-namelist-grid">${parts.map(([p, label]) => `<label><span>${label}</span>
-          <textarea name="${key}.${p}" rows="6" placeholder="Einfach einfügen – Würfelzahlen, Überschriften und Klammern werden ignoriert">${esc(lists[key]?.[p])}</textarea></label>`).join("")}</div></details>`;
+          <textarea name="${key}.${p}" rows="6" placeholder="${T("Einfach einfügen – Würfelzahlen, Überschriften und Klammern werden ignoriert")}">${esc(lists[key]?.[p])}</textarea></label>`).join("")}</div></details>`;
     }).join("");
     const FDE = foundry.applications?.ux?.FormDataExtended ?? globalThis.FormDataExtended;
     const data = await foundry.applications.api.DialogV2.prompt({
       window: { title: "Namenslisten", icon: "fa-solid fa-signature" },
       position: { width: 720 },
       classes: ["nsc-generator-dialog"],
-      content: `<p class="hint">Leere Felder = eingebauter Generator. Sobald ein Feld Namen enthält, wird für dieses Volk nur noch diese Liste verwendet.
-        Mehrere Namen pro Zeile mit Komma trennen, oder ganze Tabellen einfügen.</p><div class="nscg-namelists">${blocks}</div>`,
-      ok: { label: "Speichern", icon: "fa-solid fa-floppy-disk", callback: (event, button) => new FDE(button.form).object },
+      content: `<p class="hint">${T("Leere Felder = eingebauter Generator. Sobald ein Feld Namen enthält, wird für dieses Volk nur noch diese Liste verwendet. Mehrere Namen pro Zeile mit Komma trennen, oder ganze Tabellen einfügen.")}</p><div class="nscg-namelists">${blocks}</div>`,
+      ok: { label: T("Speichern"), icon: "fa-solid fa-floppy-disk", callback: (event, button) => new FDE(button.form).object },
       rejectClose: false
     });
     if (!data) return;
@@ -1950,7 +1965,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     await game.settings.set(MODULE_ID, "nameLists", out);
     const n = Object.values(out).flatMap(v => Object.values(v)).reduce((a, t) => a + parseNameList(t).length, 0);
-    ui.notifications.info(`Namenslisten gespeichert (${n} eigene Namen).`);
+    ui.notifications.info(T("Namenslisten gespeichert ({n} eigene Namen).", { n }));
   }
 
   static _onSpeciesTab(event, target) {
@@ -1977,15 +1992,15 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     event.stopPropagation?.();
     const p = profileById(target.dataset.profile);
     if (!p) return;
-    ui.notifications.info(`${p.label} wird gewürfelt …`);
+    ui.notifications.info(T("{name} wird gewürfelt …", { name: p.label }));
     if (await this._applyProfile(p) && this.gen.templateMissing.length)
-      ui.notifications.warn(`Nicht in deinen Kompendien gefunden: ${this.gen.templateMissing.join(", ")}`);
+      ui.notifications.warn(T("Nicht in deinen Kompendien gefunden: {list}", { list: this.gen.templateMissing.join(", ") }));
     this.render();
   }
 
   static async _onRollHp() {
     const m = DataStore.get(this.gen.monster);
-    if (!m?.hpFormula) return ui.notifications.warn("Dieses Monster hat keine TP-Formel.");
+    if (!m?.hpFormula) return ui.notifications.warn(T("Dieses Monster hat keine TP-Formel."));
     this.gen.hpRoll = await rollFormula(m.hpFormula);
     this.render();
   }
@@ -2001,11 +2016,11 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async _onApplyTemplate(event, target) {
     const tpl = this._allTemplates().find(t => t.id === target.dataset.id);
     if (!tpl) return;
-    ui.notifications.info(`Vorlage „${tpl.name}“ wird angewendet …`);
+    ui.notifications.info(T("Vorlage „{name}“ wird angewendet …", { name: tpl.name }));
     const recent = [tpl.id, ...(game.settings.get(MODULE_ID, "recentTemplates") ?? []).filter(id => id !== tpl.id)].slice(0, 8);
     game.settings.set(MODULE_ID, "recentTemplates", recent);
     await this._applyTemplate(tpl);
-    if (this.gen.templateMissing.length) ui.notifications.warn(`Nicht in deinen Kompendien gefunden: ${this.gen.templateMissing.join(", ")}`);
+    if (this.gen.templateMissing.length) ui.notifications.warn(T("Nicht in deinen Kompendien gefunden: {list}", { list: this.gen.templateMissing.join(", ") }));
     this.render();
   }
 
@@ -2038,12 +2053,12 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async _onSaveTemplate() {
     const s = this.gen;
     const pv = await this._getPreview();
-    const defName = s.templateLabel || [DataStore.get(s.class)?.name, DataStore.get(s.background)?.name].filter(Boolean).join(" ") || "Eigene Vorlage";
+    const defName = s.templateLabel || [DataStore.get(s.class)?.name, DataStore.get(s.background)?.name].filter(Boolean).join(" ") || T("Eigene Vorlage");
     const name = await foundry.applications.api.DialogV2.prompt({
-      window: { title: "Als Vorlage speichern" },
-      content: `<div class="form-group"><label>Name</label><input type="text" name="tplname" value="${foundry.utils.escapeHTML?.(defName) ?? defName}" autofocus></div>
-        <p class="hint">Gespeichert werden Hintergrund, Klasse, Stufe, Attribut-Schwerpunkt, Zusatz-Ausrüstung, Pakete sowie die gewählten Talente, Zauber und Unterklasse als Vorlieben. Das Volk kommt aus der Völker-Gewichtung.</p>`,
-      ok: { label: "Speichern", callback: (event, button) => button.form.elements.tplname.value },
+      window: { title: T("Als Vorlage speichern") },
+      content: `<div class="form-group"><label>${T("Name")}</label><input type="text" name="tplname" value="${foundry.utils.escapeHTML?.(defName) ?? defName}" autofocus></div>
+        <p class="hint">${T("Gespeichert werden Hintergrund, Klasse, Stufe, Attribut-Schwerpunkt, Zusatz-Ausrüstung, Pakete sowie die gewählten Talente, Zauber und Unterklasse als Vorlieben. Das Volk kommt aus der Völker-Gewichtung.")}</p>`,
+      ok: { label: T("Speichern"), callback: (event, button) => button.form.elements.tplname.value },
       rejectClose: false
     });
     if (!name) return;
@@ -2077,7 +2092,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const tpl = list.find(t => t.id === id);
     if (!tpl) return;
     const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Vorlage löschen" }, content: `<p>Vorlage „${tpl.name}“ löschen?</p>`, rejectClose: false
+      window: { title: T("Vorlage löschen") }, content: `<p>${T("Vorlage „{name}“ löschen?", { name: foundry.utils.escapeHTML(tpl.name) })}</p>`, rejectClose: false
     });
     if (!ok) return;
     await game.settings.set(MODULE_ID, "customTemplates", list.filter(t => t.id !== id));
@@ -2201,7 +2216,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       if (s.artPending) await this._rollArt(usedArt);
       if (s.tokenImg) usedArt.add(s.tokenImg);
-      if (n > 1) ui.notifications.info(`Erstelle NSC ${i + 1} von ${n} …`);
+      if (n > 1) ui.notifications.info(T("Erstelle NSC {i} von {n} …", { i: i + 1, n }));
       const pv = await this._getPreview(true);
       const data = pv.actor.toObject();
       if (n > 1) {
@@ -2221,9 +2236,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       warnings += pv.warnings.length;
     }
     if (!last) return;
-    ui.notifications.info((n > 1 ? `${n} NSCs wurden erstellt.` : `NSC „${last.name}“ wurde erstellt.`)
-      + (shops ? ` ${shops > 1 ? `${shops} Läden` : `Laden „${s.shop.name}“`} eingerichtet.` : ""));
-    if (warnings) ui.notifications.warn(`${warnings} Hinweis(e) beim Aufbau – siehe Konsole (F12).`);
+    ui.notifications.info((n > 1 ? T("{n} NSCs wurden erstellt.", { n }) : T("NSC „{name}“ wurde erstellt.", { name: last.name }))
+      + (shops ? " " + (shops > 1 ? T("{n} Läden eingerichtet.", { n: shops }) : T("Laden „{name}“ eingerichtet.", { name: s.shop.name })) : ""));
+    if (warnings) ui.notifications.warn(T("{n} Hinweis(e) beim Aufbau – siehe Konsole (F12).", { n: warnings }));
     if (n === 1) last.sheet.render(true);
     if (!s.keepAfterCreate) this._resetGenerator();
     else if (keepOnce) {
@@ -2235,8 +2250,8 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async _onResetAll() {
     const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Neu beginnen" },
-      content: "<p>Alle Auswahlen verwerfen und von vorne beginnen? Quellen-Filter, Stufe und HG-Einstellung bleiben erhalten.</p>",
+      window: { title: T("Neu beginnen") },
+      content: `<p>${T("Alle Auswahlen verwerfen und von vorne beginnen? Quellen-Filter, Stufe und HG-Einstellung bleiben erhalten.")}</p>`,
       rejectClose: false
     });
     if (!ok) return;

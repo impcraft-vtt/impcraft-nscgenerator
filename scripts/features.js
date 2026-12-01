@@ -1,3 +1,4 @@
+import { T } from "./i18n.js";
 /**
  * Merkmals-Bibliothek: alle Monster-Merkmale (Talente/Eigenschaften und natürliche Angriffe)
  * aus den Actor-Kompendien, ohne Doppelte. Wird einmalig geladen und zwischengespeichert.
@@ -49,12 +50,12 @@ export async function loadFeatureLibrary({ include2014 = false, onProgress } = {
           const prev = map.get(key);
           const entry = prev ?? {
             key, name: it.name.replace(/\s*\(.*?\)\s*/g, " ").trim(), img: it.img, monsters: [], rank: -1,
-            passive: !acts.length, natural, activation: acts.length ? (ACT_LABEL[act] ?? (natural ? "Angriff" : "aktiv")) : "passiv"
+            passive: !acts.length, natural, activation: T(acts.length ? (ACT_LABEL[act] ?? (natural ? "Angriff" : "aktiv")) : "passiv")
           };
           if (!entry.monsters.includes(a.name)) entry.monsters.push(a.name);
           if (rank(pkg) > entry.rank) {
             Object.assign(entry, { rank: rank(pkg), img: it.img, data: it, monster: a.name, uuid: `${actorUuid}.Item.${it._id}`,
-              passive: !acts.length, activation: acts.length ? (ACT_LABEL[act] ?? (natural ? "Angriff" : "aktiv")) : "passiv" });
+              passive: !acts.length, activation: T(acts.length ? (ACT_LABEL[act] ?? (natural ? "Angriff" : "aktiv")) : "passiv") });
           }
           map.set(key, entry);
         }
