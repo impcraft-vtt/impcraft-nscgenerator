@@ -1,0 +1,956 @@
+{{#*inline "navIcon"}}<svg class="nscg-svg" viewBox="0 0 24 24" width="{{#if size}}{{size}}{{else}}20{{/if}}" height="{{#if size}}{{size}}{{else}}20{{/if}}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{{#if (eq svg "book")}}<path d="M3 5.5c3-1.2 6-1 9 1 3-2 6-2.2 9-1V19c-3-1.2-6-1-9 1-3-2-6-2.2-9-1z"/><path d="M12 6.5V20"/>{{/if}}{{#if (eq svg "head")}}<circle cx="13" cy="9" r="4.5"/><path d="M8.7 8.2L4 4.5l2.6 6.3"/><path d="M5 21c.8-3.8 3.8-5.5 8-5.5s7.2 1.7 8 5.5"/>{{/if}}{{#if (eq svg "role")}}<path d="M4 20l10-10"/><path d="M12 4.5l3-1.5 6 6-1.5 3z"/><path d="M20 20l-9.5-9.5"/><path d="M5.5 5.5l2-2 3 3-2 2z"/>{{/if}}{{#if (eq svg "scroll")}}<path d="M8 4h11v13"/><path d="M8 4a2.5 2.5 0 0 0-2.5 2.5V8H8"/><path d="M19 17v1.5A2.5 2.5 0 0 1 16.5 21H7.5A2.5 2.5 0 0 1 5 18.5V17h11"/><path d="M11 8h5M11 11h5M11 14h3"/>{{/if}}{{#if (eq svg "sword")}}<path d="M20 4l-10 10"/><path d="M20 4h-4.5M20 4v4.5"/><path d="M7 11l6 6"/><path d="M9 15l-5 5"/>{{/if}}{{#if (eq svg "bars")}}<path d="M5 20v-9M10 20V5M15 20v-7M20 20V9"/><path d="M3 20h19"/>{{/if}}{{#if (eq svg "check")}}<path d="M4 6h9M4 12h9M4 18h9"/><path d="M16 6l1.6 1.6L21 4.5M16 12l1.6 1.6L21 10.5M16 18l1.6 1.6L21 16.5"/>{{/if}}{{#if (eq svg "spark")}}<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>{{/if}}{{#if (eq svg "pack")}}<path d="M5.5 8h13v12h-13z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M5.5 13h13"/><path d="M10 13v2.5h4V13"/>{{/if}}{{#if (eq svg "sheet")}}<path d="M5 3h14v18H5z"/><path d="M8 6h4v4H8z"/><path d="M14 7h2M14 9h2M8 13h8M8 16h8"/>{{/if}}{{#if (eq svg "gear")}}<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>{{/if}}{{#if (eq svg "reset")}}<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5V8h4.5"/>{{/if}}{{#if (eq svg "shop")}}<path d="M4 9l2-5h12l2 5z"/><path d="M4 9c0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-5h4v5"/>{{/if}}{{#if (eq svg "npc")}}<rect x="2.5" y="2.5" width="19" height="19"/><circle cx="12" cy="10" r="3.5"/><path d="M6 21c1-4 3.4-6 6-6s5 2 6 6"/>{{/if}}{{#if (eq svg "monster")}}<rect x="2.5" y="2.5" width="19" height="19"/><path d="M7.5 6.5l2.5 12M12 6v12.5M16.5 6.5l-2.5 12"/>{{/if}}{{#if (eq svg "dice")}}<rect x="2.5" y="2.5" width="19" height="19"/><path d="M12 5.5l6 3.6v7.2l-6 3.6-6-3.6V9.1z"/><path d="M12 5.5v6l6-2.4M12 11.5L6 9.1M12 11.5l3.6 6.9M12 11.5l-3.6 6.9"/>{{/if}}{{#if (eq svg "shoptile")}}<rect x="2.5" y="2.5" width="19" height="19"/><path d="M6 10l1.5-4h9l1.5 4z"/><path d="M6 10c0 1.5 3 1.5 3 0 0 1.5 3 1.5 3 0 0 1.5 3 1.5 3 0 0 1.5 3 1.5 3 0"/><path d="M7 12v6h10v-6M10.5 18v-3.5h3V18"/>{{/if}}</svg>{{/inline}}
+{{#*inline "choiceBlock"}}
+    <div class="nscg-choice {{#if done}}done{{/if}} {{#if (eq kind 'info')}}info{{/if}}" data-search-root data-choice-key="{{key}}">
+      <div class="nscg-choice-head">
+        <img src="{{sourceImg}}" alt="">
+        <div class="nscg-choice-title">
+          <strong>{{title}}</strong>
+          <small>{{source}}</small>
+        </div>
+        {{#if count}}
+        <span class="nscg-counter">{{selectedCount}} / {{count}}</span>
+        <button type="button" class="nscg-icon-btn" data-action="rollChoice" data-key="{{key}}" data-tooltip="Würfeln"><i class="fa-solid fa-dice"></i></button>
+        {{/if}}
+      </div>
+      {{#if note}}<p class="nscg-choice-note">{{note}}</p>{{/if}}
+      {{#if selectedNames}}<p class="nscg-choice-selected"><i class="fa-solid fa-check"></i> Gewählt: <strong>{{selectedNames}}</strong></p>{{/if}}
+      {{#if big}}
+      <div class="nscg-search slim"><i class="fa-solid fa-magnifying-glass"></i><input type="text" data-search="choice:{{key}}" placeholder="Filtern …"></div>
+      {{/if}}
+      {{#if levelFilter}}
+      <div class="nscg-level-filter">
+        {{#each levelFilter}}<button type="button" class="nscg-source" data-level-filter="{{value}}">{{label}}</button>{{/each}}
+      </div>
+      {{/if}}
+      {{#if count}}{{#unless options.length}}<p class="nscg-choice-note">Keine passenden Optionen für diese Stufe gefunden.</p>{{/unless}}{{/if}}
+      {{#if asCards}}
+      <div class="nscg-grid mini {{#if big}}big{{/if}}" data-scroll-key="grid-{{key}}">
+        {{#each options}}
+        <article class="nscg-card mini {{#if selected}}selected{{/if}}" data-name="{{label}}" {{#if levelLabel}}data-level="{{level}}"{{/if}}>
+          <div class="nscg-card-img" style="background-image: url('{{img}}')"></div>
+          {{#if levelLabel}}<span class="nscg-badge">{{levelLabel}}</span>{{/if}}
+          {{#if selected}}<span class="nscg-selected-mark"><i class="fa-solid fa-check"></i></span>{{/if}}
+          <div class="nscg-card-body">
+            <h4>{{label}}</h4>
+            <div class="nscg-card-actions {{#unless info}}single{{/unless}}">
+              {{#if info}}<button type="button" class="nscg-btn tiny" data-action="showDetail" data-uuid="{{info}}">Mehr</button>{{/if}}
+              <button type="button" class="nscg-btn tiny gold-outline {{#if selected}}is-selected{{/if}}" data-action="toggleChoice" data-key="{{../key}}" data-value="{{value}}" data-count="{{../count}}">
+                {{#if selected}}<i class="fa-solid fa-check"></i> Gewählt{{else}}Wählen{{/if}}
+              </button>
+            </div>
+          </div>
+        </article>
+        {{/each}}
+      </div>
+      {{else if options.length}}
+      <div class="nscg-chips {{#if big}}big{{/if}}" data-scroll-key="chips-{{key}}">
+        {{#each options}}
+        <span class="nscg-chip {{#if selected}}selected{{/if}}" data-name="{{label}}">
+          <button type="button" class="nscg-chip-main" data-action="toggleChoice" data-key="{{../key}}" data-value="{{value}}" data-count="{{../count}}">
+            {{#if selected}}<i class="fa-solid fa-check"></i>{{/if}}{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{label}}</span>
+          </button>
+          {{#if info}}<button type="button" class="nscg-chip-info" data-action="showDetail" data-uuid="{{info}}" data-tooltip="Mehr erfahren"><i class="fa-solid fa-circle-info"></i></button>{{/if}}
+        </span>
+        {{/each}}
+      </div>
+      {{/if}}
+    </div>
+{{/inline}}
+{{#*inline "nameCulture"}}
+    <details class="nscg-namelist">
+      <summary>{{#if img}}<img src="{{img}}" alt="" class="nscg-mini-img"> {{/if}}<strong>{{label}}</strong>{{#if hint}} <small class="nscg-hint">{{hint}}</small>{{/if}} {{#if total}}<span class="nscg-tag">{{total}} eigene Namen</span>{{else}}<span class="nscg-hint">Generator</span>{{/if}}</summary>
+      <div class="nscg-namelist-grid">
+        {{#each parts}}
+        <label><span>{{label}} {{#if count}}<b>({{count}})</b>{{else if builtIn}}<em>Generator</em>{{/if}}</span><textarea data-namelist="{{field}}" rows="6">{{value}}</textarea></label>
+        {{/each}}
+        <div class="nscg-chances">
+          <label>Familienname <input type="number" min="0" max="100" data-namechance="{{key}}.family" data-default="{{familyChance}}" value="{{familyChance}}"> %</label>
+          <label>Beiname <input type="number" min="0" max="100" data-namechance="{{key}}.epithet" data-default="{{epithetChance}}" value="{{epithetChance}}"> %</label>
+          <label>Clan <input type="number" min="0" max="100" data-namechance="{{key}}.clan" data-default="{{clanChance}}" value="{{clanChance}}"> %</label>
+          <label>Clan-Wendung <input type="text" data-nameword="{{key}}" value="{{clanWord}}" placeholder="{{clanWordDefault}}" style="width:7.5rem"></label>
+          <small>Familienname 0 % = nur Clan. {{#unless clanBuiltIn}}Clan nur mit eigener Liste.{{/unless}}</small>
+        </div>
+      </div>
+    </details>
+{{/inline}}
+{{#*inline "secAbilities"}}
+    {{#if monsterInfo.isBase}}<p class="nscg-note"><i class="fa-solid fa-dragon"></i> Basis-Monster: Bei „Automatisch“ bleiben die Werte von {{monsterInfo.name}} erhalten. Andere Methoden ersetzen sie.</p>{{/if}}
+    <div class="nscg-divider"><span>Methode</span></div>
+    <div class="nscg-methods">
+      {{#each abil.methods}}
+      <button type="button" class="nscg-method {{#if active}}active{{/if}}" data-action="setAbilityMethod" data-method="{{id}}">
+        <i class="{{icon}}"></i><strong>{{label}}</strong><small>{{hint}}</small>
+      </button>
+      {{/each}}
+    </div>
+
+    <div class="nscg-divider"><span>Werte</span></div>
+    {{#if abil.points}}
+    <p class="nscg-points {{#unless abil.points.remaining}}done{{/unless}}"><i class="fa-solid fa-coins"></i> Punkte: <strong>{{abil.points.remaining}}</strong> von {{abil.points.budget}} übrig</p>
+    {{/if}}
+    {{#if abil.isRoll}}
+    <div class="nscg-toolbar">
+      <span class="nscg-open-count">Gewürfelt: <strong>{{abil.poolLabel}}</strong> – höchste Werte gehen automatisch auf die Primärattribute, danach frei tauschen.</span>
+      <button type="button" class="nscg-btn small" data-action="rollAbilities"><i class="fa-solid fa-dice"></i> Neu würfeln</button>
+    </div>
+    {{/if}}
+    {{#if abil.isPool}}{{#unless abil.isRoll}}<p class="nscg-note"><i class="fa-solid fa-circle-info"></i> Wert wählen – der bisherige Wert tauscht automatisch mit dem Attribut, das ihn hatte.</p>{{/unless}}{{/if}}
+    {{#if abil.isAuto}}<p class="nscg-note"><i class="fa-solid fa-circle-info"></i> 15, 14, 13, 12, 10, 8 – das Höchste auf das Primärattribut der Klasse, dann KON und GE.</p>{{/if}}
+
+    <div class="nscg-ability-grid">
+      {{#each abil.rows}}
+      <div class="nscg-ability-card {{#if primary}}primary{{/if}}">
+        <div class="nscg-ability-head"><strong>{{abbr}}</strong><small>{{label}}</small>{{#if primary}}<span class="nscg-tag">Primär</span>{{/if}}</div>
+        <div class="nscg-ability-total">{{total}}<em>{{mod}}</em></div>
+        <div class="nscg-ability-base">
+          {{#if ../abil.isPool}}
+          <select data-ability-assign="{{key}}">
+            {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+          </select>
+          {{else if ../abil.isPointBuy}}
+          <button type="button" class="nscg-icon-btn" data-action="pointBuy" data-ability="{{key}}" data-dir="down" {{#unless canDec}}disabled{{/unless}}><i class="fa-solid fa-minus"></i></button>
+          <span class="nscg-base-val">{{base}}</span>
+          <button type="button" class="nscg-icon-btn" data-action="pointBuy" data-ability="{{key}}" data-dir="up" {{#unless canInc}}disabled{{/unless}}><i class="fa-solid fa-plus"></i></button>
+          {{else if ../abil.isManual}}
+          <input type="number" min="1" max="30" value="{{base}}" data-ability-input="{{key}}">
+          {{else}}
+          <span class="nscg-base-val">{{base}}</span>
+          {{/if}}
+        </div>
+        <small class="nscg-ability-bonus">Basis {{base}}{{#if bonusLabel}} · Boni {{bonusLabel}}{{/if}}</small>
+      </div>
+      {{/each}}
+    </div>
+    <p class="nscg-note"><i class="fa-solid fa-circle-info"></i> Boni kommen aus Hintergrund (+2/+1), Attributserhöhungen und Talenten – siehe Schritt „Wahlen“.</p>
+    {{/inline}}
+{{#*inline "secChoiceList"}}
+    <div class="nscg-divider"><span>{{title}}</span></div>
+    <div class="nscg-toolbar">
+      <span class="nscg-open-count">{{#if openCount}}{{openCount}} offen{{else}}<i class="fa-solid fa-check"></i> Alles gewählt{{/if}}</span>
+      <button type="button" class="nscg-btn gold small" data-action="rollAll"><i class="fa-solid fa-dice-d20"></i> {{rollLabel}}</button>
+    </div>
+    {{#if noChoices}}<p class="nscg-note">{{emptyText}}</p>{{/if}}
+    {{#each choices}}
+    {{> choiceBlock}}
+    {{/each}}
+{{/inline}}
+{{#*inline "secEquipment"}}
+    <div class="nscg-equip-summary">
+      <div><span>RK</span><strong>{{equip.ac}}</strong></div>
+      <div class="wide"><span>Angelegt</span><strong>{{#if equip.equipped.length}}{{#each equip.equipped}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}–{{/if}}</strong></div>
+      <div><span>Gold</span><strong>{{equip.gold}} GM</strong></div>
+    </div>
+    {{#if equip.unproficient.length}}
+    <p class="nscg-note warn"><i class="fa-solid fa-triangle-exclamation"></i> Nicht geübt: {{#each equip.unproficient}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+    {{/if}}
+
+    <div class="nscg-divider"><span>Startausrüstung</span></div>
+    {{#if equip.sources.length}}
+    <div class="nscg-toolbar">
+      <span class="nscg-open-count">Ein Paket je Klasse und Hintergrund – wie im Spielerhandbuch.</span>
+      <button type="button" class="nscg-btn small" data-action="rollPackages"><i class="fa-solid fa-dice"></i> Pakete würfeln</button>
+    </div>
+    {{#each equip.sources}}
+    <div class="nscg-choice done">
+      <div class="nscg-choice-head">
+        <img src="{{img}}" alt="">
+        <div class="nscg-choice-title"><strong>{{name}}</strong><small>Startausrüstung</small></div>
+      </div>
+      <div class="nscg-packages">
+        {{#each packages}}
+        <button type="button" class="nscg-package {{#if selected}}selected{{/if}}" data-action="selectPackage" data-source="{{../key}}" data-index="{{index}}">
+          <div class="nscg-package-head">
+            {{#if selected}}<i class="fa-solid fa-circle-check"></i>{{else}}<i class="fa-regular fa-circle"></i>{{/if}}
+            <strong>{{label}}</strong>
+            {{#if gold}}<span class="nscg-gold">{{gold}} GM</span>{{/if}}
+          </div>
+          {{#if goldOnly}}<p class="nscg-package-note">Nur Gold – Ausrüstung selbst kaufen bzw. unten hinzufügen.</p>{{/if}}
+          <div class="nscg-package-items">
+            {{#each items}}
+            <span class="nscg-pitem" data-tooltip="{{name}}"><img src="{{img}}" alt="">{{name}}{{#if countLabel}} {{countLabel}}{{/if}}</span>
+            {{/each}}
+          </div>
+        </button>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+    {{else}}
+    <p class="nscg-note">Keine Startausrüstung – kein Hintergrund und keine Klasse gewählt (oder ohne Pakete im Kompendium).</p>
+    {{/if}}
+
+    <div class="nscg-divider"><span>Weitere Gegenstände</span></div>
+    {{#if equip.extras.length}}
+    <div class="nscg-chips">
+      {{#each equip.extras}}
+      <span class="nscg-chip selected">
+        <button type="button" class="nscg-chip-main" data-action="showDetail" data-uuid="{{uuid}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>
+        <button type="button" class="nscg-chip-info" data-action="toggleExtra" data-uuid="{{uuid}}" data-tooltip="Entfernen"><i class="fa-solid fa-xmark"></i></button>
+      </span>
+      {{/each}}
+    </div>
+    {{/if}}
+    <div data-search-root>
+      <div class="nscg-tabs">
+        {{#each equip.tabs}}
+        <button type="button" class="nscg-tab {{#if active}}active{{/if}}" data-action="equipTab" data-tab="{{id}}"><i class="{{icon}}"></i> {{label}}</button>
+        {{/each}}
+        <button type="button" class="nscg-source {{#if equip.showMagic}}active{{/if}}" data-action="toggleMagic">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Magische Gegenstände
+        </button>
+      </div>
+      <div class="nscg-search slim"><i class="fa-solid fa-magnifying-glass"></i><input type="text" data-search="equip" placeholder="Suchen …"></div>
+      {{#if equip.empty}}<p class="nscg-note">Keine Gegenstände in dieser Kategorie (Quellen-Filter / Magie-Filter prüfen).</p>{{/if}}
+      <div class="nscg-grid mini big tall" data-scroll-key="equip-grid">
+        {{#each equip.items}}
+        <article class="nscg-card mini {{#if selected}}selected{{/if}}" data-name="{{name}}">
+          <div class="nscg-card-img" style="background-image: url('{{img}}')"></div>
+          {{#if badge}}<span class="nscg-badge">{{badge}}</span>{{/if}}
+          {{#if selected}}<span class="nscg-selected-mark"><i class="fa-solid fa-check"></i></span>{{/if}}
+          <div class="nscg-card-body">
+            <h4>{{name}}</h4>
+            <div class="nscg-tags">
+              {{#if (eq prof "yes")}}<span class="nscg-tag ok">geübt</span>{{/if}}
+              {{#if (eq prof "no")}}<span class="nscg-tag bad">nicht geübt</span>{{/if}}
+              {{#each tags}}<span class="nscg-tag">{{this}}</span>{{/each}}
+            </div>
+            <div class="nscg-card-actions">
+              <button type="button" class="nscg-btn tiny" data-action="showDetail" data-uuid="{{uuid}}">Mehr</button>
+              <button type="button" class="nscg-btn tiny gold-outline {{#if selected}}is-selected{{/if}}" data-action="toggleExtra" data-uuid="{{uuid}}">
+                {{#if selected}}<i class="fa-solid fa-check"></i> Dabei{{else}}<i class="fa-solid fa-plus"></i> Hinzu{{/if}}
+              </button>
+            </div>
+          </div>
+        </article>
+        {{/each}}
+      </div>
+    </div>
+    {{/inline}}
+
+
+<div class="nscg-shell">
+
+  {{!-- ============ Seitenleiste ============ --}}
+  <nav class="nscg-sidebar" aria-label="Schritte">
+    <div class="nscg-brand">
+      <span class="nscg-cap">Impcraft</span>
+      <strong>NSC-Generator</strong>
+      <span class="nscg-divider-svg"></span>
+    </div>
+    {{#each steps}}
+    <button type="button" class="nscg-nav {{#if active}}active{{/if}} {{#if done}}done{{/if}} {{#if auto}}auto{{/if}} {{#if soon}}soon{{/if}}"
+            data-action="goStep" data-step="{{id}}" data-tooltip="{{label}}" aria-label="{{label}}" {{#if soon}}disabled{{/if}}>
+      <span class="nscg-nav-icon">{{> navIcon svg=svg}}<span class="nscg-nav-num">{{num}}</span></span>
+      <span class="nscg-nav-label">{{label}}</span>
+      {{#if soon}}<span class="nscg-soon">bald</span>{{else if done}}<i class="fa-solid fa-check nscg-nav-check"></i>{{else if auto}}<i class="fa-solid fa-check nscg-nav-check auto" data-tooltip="automatisch gefüllt"></i>{{/if}}
+    </button>
+    {{/each}}
+
+    <span class="nscg-nav-sep"></span>
+    <button type="button" class="nscg-nav nscg-admin {{#if isAdmin}}active{{/if}}" data-action="goStep" data-step="admin" data-tooltip="Verwaltung" aria-label="Verwaltung">
+      <span class="nscg-nav-icon">{{> navIcon svg="gear"}}</span>
+      <span class="nscg-nav-label">Verwaltung</span>
+    </button>
+    <button type="button" class="nscg-nav nscg-reset" data-action="resetAll" data-tooltip="Neu beginnen" aria-label="Neu beginnen">
+      <span class="nscg-nav-icon">{{> navIcon svg="reset"}}</span>
+      <span class="nscg-nav-label">Neu beginnen</span>
+    </button>
+
+    {{#if live}}
+    <div class="nscg-live">
+      <div class="nscg-live-head">
+        <img src="{{live.token}}" alt="">
+        <div><strong>{{live.name}}</strong><small>{{live.line}}</small></div>
+      </div>
+      <div class="nscg-live-stats">
+        <div><span>RK</span><b>{{live.ac}}</b></div>
+        <div><span>TP</span><b>{{live.hp}}</b></div>
+        <div><span>HG</span><b>{{live.cr}}</b></div>
+      </div>
+      {{#if live.open}}<p class="nscg-live-open"><i class="fa-solid fa-circle-exclamation"></i> {{live.open}} Wahl(en) offen – werden beim Erstellen gewürfelt</p>{{/if}}
+      <div class="nscg-live-links">
+        {{#if summary.background}}<a data-action="goFree" data-sub="background"><img src="{{summary.background.img}}"> {{summary.background.name}}</a>{{/if}}
+        {{#if summary.class}}<a data-action="goFree" data-sub="class"><img src="{{summary.class.img}}"> {{summary.class.name}} {{state.level}}</a>{{/if}}
+      </div>
+    </div>
+    {{else}}
+    <div class="nscg-sidebar-summary">
+      {{#if summary.species}}<div class="nscg-sum"><img src="{{summary.species.img}}"><span>{{summary.species.name}}</span></div>{{/if}}
+    </div>
+    {{/if}}
+  </nav>
+
+  {{!-- ============ Hauptbereich ============ --}}
+  <main class="nscg-main nscg-scroll" data-search-root data-scroll-key="main">
+    {{#if live}}
+    <div class="nscg-livestrip">
+      <img src="{{live.token}}" alt="">
+      <div><strong>{{live.name}}</strong><small>{{live.line}}</small></div>
+      {{#if live.open}}<small class="nscg-live-open"><i class="fa-solid fa-circle-exclamation"></i> {{live.open}} offen</small>{{/if}}
+      <div class="nscg-ls-stats">
+        <span class="nscg-rk"><span>RK</span><b>{{live.ac}}</b></span>
+        <span>TP<b>{{live.hp}}</b></span>
+        <span>HG<b>{{live.cr}}</b></span>
+      </div>
+    </div>
+    {{/if}}
+    <header class="nscg-head">
+      <h1>{{step.title}}</h1>
+      <span class="nscg-divider-svg"></span>
+      {{#if step.hint}}<p>{{step.hint}}</p>{{/if}}
+    </header>
+
+    {{!-- ---------- Start ---------- --}}
+    {{#if isBasics}}
+    <div class="nscg-start {{#if hasMerchant}}four{{/if}}">
+      <button type="button" class="nscg-start-tile gold" data-action="startNpc">
+        {{> navIcon svg="npc" size=44}}<strong>Neuer NSC</strong><small>Volk wählen → Rolle → fertig. Alles andere wird sinnvoll gefüllt.</small>
+      </button>
+      <button type="button" class="nscg-start-tile" data-action="startMonster">
+        {{> navIcon svg="monster" size=44}}<strong>Monster abwandeln</strong><small>Statblock aus dem Kompendium übernehmen, variieren, optional Klasse obendrauf.</small>
+      </button>
+      <button type="button" class="nscg-start-tile" data-action="randomAll">
+        {{> navIcon svg="dice" size=44}}<strong>Komplett würfeln</strong><small>Ein Klick – Volk nach Völker-Häufigkeit, Rolle, Werte, Name und Bild.</small>
+      </button>
+      {{#if hasMerchant}}
+      <button type="button" class="nscg-start-tile" data-action="startShop">
+        {{> navIcon svg="shoptile" size=44}}<strong>Laden eröffnen</strong><small>Theme wählen, Händler würfeln – wird direkt im Händler-Modul eingerichtet.</small>
+      </button>
+      {{/if}}
+    </div>
+
+    <div class="nscg-flow">
+      <span>Ablauf:</span>
+      <button type="button" class="nscg-flow-btn {{#if quick}}active{{/if}}" data-action="setFlow" data-flow="quick" data-tooltip="Volk → Rolle → Übersicht. Attribute, Wahlen, Zauber und Ausrüstung werden automatisch gefüllt und lassen sich in der Übersicht aufklappen.">
+        <i class="fa-solid fa-bolt"></i> Schnell <small>Volk → Rolle → Übersicht</small>
+      </button>
+      <button type="button" class="nscg-flow-btn {{#unless quick}}active{{/unless}}" data-action="setFlow" data-flow="detailed" data-tooltip="Jeder Bereich als eigener Schritt: Hintergrund, Klasse, Attribute, Wahlen, Zauber, Ausrüstung.">
+        <i class="fa-solid fa-list-ol"></i> Ausführlich <small>alle Schritte einzeln</small>
+      </button>
+    </div>
+
+    <div class="nscg-divider"><span>Suchen</span></div>
+    <div class="nscg-search big">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" class="nscg-global-search" placeholder="Volk, Beruf, Archetyp oder Monster … (z. B. „wache“, „goblin“)">
+    </div>
+    <div class="nscg-gs-results">
+      {{#each searchIndex}}
+      <button type="button" class="nscg-gs-item hidden" data-q="{{name}} {{alt}} {{type}}" data-action="{{action}}" data-kind="{{kind}}" data-uuid="{{uuid}}" data-id="{{id}}" data-profile="{{profile}}" data-path="{{path}}">
+        {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="{{icon}}"></i>{{/if}}
+        <span>{{name}}</span><small>{{type}}</small>
+      </button>
+      {{/each}}
+      <p class="nscg-hint nscg-gs-empty hidden">Nichts gefunden.</p>
+    </div>
+
+    {{#if showSources}}
+    <details class="nscg-weights">
+      <summary><i class="fa-solid fa-book"></i> Quellen ({{activeSourceCount}} aktiv)</summary>
+    {{#if showSources}}
+    
+    <p class="nscg-note"><i class="fa-solid fa-circle-info"></i> Gilt für alle Schritte – Völker, Hintergründe, Klassen, Unterklassen, Talente und Zauber. Klick: ein/aus · Strg+Klick: nur diese Quelle. Wird gespeichert.</p>
+    <div class="nscg-sources">
+      {{#each sources}}
+      <button type="button" class="nscg-source {{#if active}}active{{/if}}" data-action="toggleSource" data-source="{{label}}">
+        {{#if active}}<i class="fa-solid fa-check"></i>{{/if}} {{label}} <span>{{count}}</span>
+      </button>
+      {{/each}}
+      <button type="button" class="nscg-source" data-action="toggleSource" data-source="__all"><i class="fa-solid fa-rotate-left"></i> Alle</button>
+    </div>
+    {{/if}}
+    </details>
+    {{/if}}
+    <p class="nscg-hint"><i class="fa-solid fa-keyboard"></i> Enter = weiter · R = Zufall · Esc = Detail schließen. Bildordner, Namenslisten und Völker-Häufigkeit unter <a data-action="goStep" data-step="admin">Verwaltung</a>.</p>
+    {{/if}}
+
+    {{!-- ---------- Laden eröffnen ---------- --}}
+    {{#if isShop}}
+    {{#if shopThemes.length}}
+    <div class="nscg-shop-themes">
+      {{#each shopThemes}}
+      <button type="button" class="nscg-shop-theme {{#if active}}active{{/if}}" data-action="pickShopTheme" data-theme="{{key}}">
+        <span class="nscg-shop-swatch" style="background: linear-gradient(135deg, {{ground}}, #0B111D)"></span>
+        <strong>{{name}}</strong>
+        <small>{{roles}}{{#if more}} {{more}}{{/if}}</small>
+      </button>
+      {{/each}}
+    </div>
+    <p class="nscg-hint">Die Themes kommen aus dem Händler-Modul, eigene Themes eingeschlossen. Die Farbe ist die Grundfarbe des Ladens.</p>
+    {{else}}
+    <p class="nscg-note">Das Händler-Modul meldet keine Themes.</p>
+    {{/if}}
+    {{/if}}
+
+    {{!-- ---------- Beruf / Vorlage ---------- --}}
+    {{#if isProfession}}
+    {{#if shopBar}}
+    <div class="nscg-tpl-active nscg-shop-bar">
+      {{> navIcon svg="shop"}} Laden: <strong>{{shopBar.name}}</strong> <small class="nscg-hint">– nur passende Rollen</small>
+      <button type="button" class="nscg-btn small" data-action="goStep" data-step="shop">ändern</button>
+      <button type="button" class="nscg-btn small" data-action="endShopFlow" data-tooltip="Alle Rollen zeigen">alle Rollen</button>
+    </div>
+    {{/if}}
+    {{#if professionSpecies}}
+    <div class="nscg-tpl-active">
+      <img src="{{professionSpecies.img}}" alt="" class="nscg-mini-img">
+      Volk: <strong>{{professionSpecies.name}}</strong>
+      <label class="nscg-inline-field">Stufe
+        <select data-field="level">{{#each levels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select>
+      </label>
+    </div>
+    {{else}}
+    <p class="nscg-note"><i class="fa-solid fa-circle-info"></i> Noch kein Volk gewählt – die Vorlage lässt das Volk offen.</p>
+    {{/if}}
+    {{#if recentTemplates.length}}
+    <div class="nscg-recent">
+      <span class="nscg-hint">Zuletzt:</span>
+      {{#each recentTemplates}}<button type="button" class="nscg-source" data-action="applyTemplate" data-id="{{id}}"><i class="{{icon}}"></i> {{name}}</button>{{/each}}
+    </div>
+    {{/if}}
+    <div class="nscg-tpl-head">
+      <div class="nscg-tabs">
+        {{#each tplGroups}}
+        <button type="button" class="nscg-tab {{#if active}}active{{/if}}" data-action="tplGroup" data-group="{{id}}">{{#if icon}}<i class="{{icon}}"></i> {{/if}}{{label}} {{#if count}}<span>{{count}}</span>{{/if}}</button>
+        {{/each}}
+      </div>
+      {{#unless isFree}}
+      <div class="nscg-search small">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" class="nscg-tpl-search" placeholder="Vorlage suchen …">
+      </div>
+      {{/unless}}
+    </div>
+    {{#unless isFree}}
+    {{#if tplCats.length}}
+    <div class="nscg-sources nscg-tpl-cats">
+      {{#each tplCats}}
+      <button type="button" class="nscg-source {{#if active}}active{{/if}}" data-action="tplCat" data-cat="{{id}}"><i class="{{icon}}"></i> {{label}} <span>{{count}}</span></button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{#if activeTemplate}}
+    <div class="nscg-tpl-active">
+      <i class="{{activeTemplate.icon}}"></i> Aktive Vorlage: <strong>{{activeTemplate.name}}</strong>
+      <button type="button" class="nscg-btn tiny" data-action="clearTemplate" data-tooltip="Vorlage lösen (Auswahl bleibt)"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    {{/if}}
+    <div class="nscg-tpl-grid" data-scroll-key="tpl">
+      {{#each templates}}
+      <div class="nscg-tpl {{#if active}}active{{/if}}" data-action="applyTemplate" data-id="{{id}}" data-name="{{name}} {{nameEn}}" data-tooltip="Klicken: würfelt einen NSC nach dieser Vorlage und springt zur Übersicht">
+        <i class="{{icon}}"></i>
+        <span class="nscg-tpl-name" {{#if nameEn}}data-tooltip="{{nameEn}}"{{/if}}>{{name}}</span>
+        <span class="nscg-tpl-sub">{{sub}}</span>
+        {{#if custom}}<a class="nscg-tpl-del" data-action="deleteTemplate" data-id="{{id}}" data-tooltip="Vorlage löschen"><i class="fa-solid fa-trash"></i></a>{{/if}}
+      </div>
+      {{else}}
+      <p class="nscg-hint">Noch keine eigenen Vorlagen. Speichere eine in der Übersicht über „Als Vorlage speichern“.</p>
+      {{/each}}
+    </div>
+
+    {{/unless}}
+    {{/if}}
+
+    {{!-- ---------- Verwaltung ---------- --}}
+    {{#if isAdmin}}
+    <div class="nscg-divider"><span>Bilder (Token &amp; Portrait)</span></div>
+    <div class="nscg-admin-base">
+      <label class="nscg-field"><span>Basisordner</span>
+        <div class="nscg-name-row">
+          <input type="text" data-art-base value="{{admin.base}}" placeholder="z. B. assets/tokens/npc">
+          <button type="button" class="nscg-icon-btn" data-action="adminPick" data-kind="base" data-tooltip="Ordner wählen"><i class="fa-solid fa-folder-open"></i></button>
+        </div>
+      </label>
+      <button type="button" class="nscg-btn" data-action="adminAuto" data-tooltip="Unterordner wie dwarf/, elf/, goblin/ (auch zwerg/, elfen/) automatisch den Völkern zuordnen. Enthält ein Ordner token/ bzw. portrait/, werden diese genutzt."><i class="fa-solid fa-wand-magic-sparkles"></i> Automatisch zuordnen</button>
+      <button type="button" class="nscg-btn" data-action="adminRescan" data-tooltip="Ordner neu einlesen (nach dem Hochladen neuer Bilder)"><i class="fa-solid fa-rotate"></i> Neu einlesen</button>
+      <label class="nscg-keep" data-tooltip="Dynamischer Token-Ring von Foundry – bei 3D-Token mit eigener Base meist aus"><input type="checkbox" data-art-ring {{#if admin.ring}}checked{{/if}}> Token-Ring</label>
+    </div>
+    <p class="nscg-hint">Geschlecht: Unterordner <code>m</code>/<code>f</code>, <code>male</code>/<code>female</code>, <code>männlich</code>/<code>weiblich</code> oder Hinweise im Dateinamen (<code>_m_</code>, <code>female</code>, <code>frau</code> …). Alles andere gilt als neutral und passt zu beiden. Ohne Portraitordner wird das Token-Bild auch als Portrait genutzt. {{admin.configured}} Völker haben Bilder.</p>
+    <div class="nscg-art-table">
+      {{#each admin.rows}}
+      <div class="nscg-art-row {{#if monster}}monster{{/if}}">
+        <div class="nscg-art-who">
+          {{#if preview}}<img src="{{preview}}" alt="">{{else}}<img src="{{img}}" alt="" class="dim">{{/if}}
+          <strong>{{name}}</strong>{{#if monster}}<span class="nscg-tag">Monstervolk</span>{{/if}}
+        </div>
+        <div class="nscg-art-path">
+          <div class="nscg-name-row">
+            <input type="text" data-art-path="{{key}}|token" value="{{token}}" placeholder="Token-Ordner">
+            <button type="button" class="nscg-icon-btn" data-action="adminPick" data-key="{{key}}" data-kind="token"><i class="fa-solid fa-folder-open"></i></button>
+          </div>
+          {{#if token}}<small class="{{#if tokenEmpty}}warn{{/if}}">{{tokenInfo}}</small>{{/if}}
+        </div>
+        <div class="nscg-art-path">
+          <div class="nscg-name-row">
+            <input type="text" data-art-path="{{key}}|portrait" value="{{portrait}}" placeholder="Portrait-Ordner (optional)">
+            <button type="button" class="nscg-icon-btn" data-action="adminPick" data-key="{{key}}" data-kind="portrait"><i class="fa-solid fa-folder-open"></i></button>
+          </div>
+          {{#if portrait}}<small class="{{#if portraitEmpty}}warn{{/if}}">{{portraitInfo}}</small>{{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="nscg-divider"><span>Namenslisten</span></div>
+    <div class="nscg-form">
+      <label class="nscg-field"><span>Namensformat</span><input type="text" data-setting="nameFormat" value="{{admin.nameFormat}}"></label>
+    </div>
+    <p class="nscg-hint">Platzhalter: <code>{given}</code> Vorname · <code>{epithet}</code> Beiname · <code>{family}</code> Familienname · <code>{clan}</code> Clan · <code>{clanWord}</code> Clan-Wendung je Volk („vom Clan“, „vom Haus“, „von der Sippe“ …). Teile in <code>[ ]</code> entfallen, wenn der Wert fehlt.
+      Beispiel: <strong>{{admin.formatExample}}</strong> · ohne Beiname/Clan: <strong>{{admin.formatExampleShort}}</strong>. Token zeigen nur Vor- und Familienname.</p>
+    <p class="nscg-hint">Leere Felder = eingebauter Generator. Sobald ein Feld Namen enthält, wird für dieses Volk nur diese Liste genutzt. Tabellen einfach einfügen – Würfelzahlen, Überschriften und Klammern werden ignoriert.</p>
+    {{#each admin.cultures}}{{> nameCulture}}{{/each}}
+    {{#if admin.monsterCultures.length}}
+    <h3 class="nscg-section-title">Monstervölker</h3>
+    {{#each admin.monsterCultures}}{{> nameCulture}}{{/each}}
+    {{/if}}
+    <div class="nscg-quick"><button type="button" class="nscg-btn gold" data-action="adminSaveNames"><i class="fa-solid fa-floppy-disk"></i> Namenslisten speichern</button></div>
+
+    <div class="nscg-divider"><span>Völker-Häufigkeit</span></div>
+    <details class="nscg-weights" open>
+      <summary><i class="fa-solid fa-scale-balanced"></i> Völker-Häufigkeit (für „Kompletten NSC würfeln“)</summary>
+      <p class="nscg-hint">Klick erhöht das Gewicht (1 → 2 → 3 → 5 → aus), Strg/Umschalt+Klick schaltet aus. Gilt nur für „Kompletten NSC würfeln“.</p>
+      <div class="nscg-weight-list">
+        {{#each species}}
+        <button type="button" class="nscg-weight {{#if off}}off{{/if}} {{#if high}}high{{/if}}" data-action="cycleWeight" data-id="{{id}}">
+          <img src="{{img}}" alt=""> {{name}} <span>{{#if off}}aus{{else}}×{{weight}}{{/if}}</span>
+        </button>
+        {{/each}}
+      </div>
+      {{#if speciesMonsters.length}}
+      <p class="nscg-hint">Monstervölker (standardmäßig aus):</p>
+      <div class="nscg-weight-list">
+        {{#each speciesMonsters}}
+        <button type="button" class="nscg-weight {{#if off}}off{{/if}} {{#if high}}high{{/if}}" data-action="cycleWeight" data-id="{{id}}">
+          <img src="{{img}}" alt=""> {{name}} <span>{{#if off}}aus{{else}}×{{weight}}{{/if}}</span>
+        </button>
+        {{/each}}
+      </div>
+      {{/if}}
+    </details>
+
+    <div class="nscg-divider"><span>Eigene Vorlagen</span></div>
+    {{#if admin.custom.length}}
+    <div class="nscg-custom-list">
+      {{#each admin.custom}}
+      <div class="nscg-custom-row"><i class="fa-solid fa-star"></i> <strong>{{name}}</strong> <span class="nscg-hint">{{sub}}</span>
+        <button type="button" class="nscg-btn tiny" data-action="renameTemplate" data-id="{{id}}"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" class="nscg-btn tiny" data-action="deleteTemplate" data-id="{{id}}"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}<p class="nscg-hint">Noch keine. In der Übersicht über „Als Vorlage“ speichern.</p>{{/if}}
+
+    <div class="nscg-divider"><span>Standards</span></div>
+    <div class="nscg-form">
+      <label class="nscg-field"><span>Ordner für erzeugte NSCs</span><input type="text" data-setting="folderName" value="{{admin.folderName}}"></label>
+      <label class="nscg-field small"><span>Geschlecht</span>
+        <select data-field="nameGender">
+          <option value="random" {{#if (eq state.nameGender "random")}}selected{{/if}}>m/w zufällig</option>
+          <option value="m" {{#if (eq state.nameGender "m")}}selected{{/if}}>immer männlich</option>
+          <option value="f" {{#if (eq state.nameGender "f")}}selected{{/if}}>immer weiblich</option>
+        </select>
+      </label>
+      <label class="nscg-keep"><input type="checkbox" data-field="autoNames" {{#if state.autoNames}}checked{{/if}}> Namen automatisch würfeln</label>
+      <label class="nscg-keep" data-tooltip="Hintergrund, Klasse, Attribute, Wahlen, Zauber und Ausrüstung wieder als eigene Schritte"><input type="checkbox" data-field="detailed" {{#if state.detailed}}checked{{/if}}> Ausführlicher Ablauf</label>
+    </div>
+    {{/if}}
+
+    {{!-- ---------- Kachel-Auswahl ---------- --}}
+    {{#if isGrid}}
+    {{#if freeSubs}}
+    <div class="nscg-free-subs">
+      {{#each freeSubs}}
+      <button type="button" class="nscg-method {{#if active}}active{{/if}}" data-action="freeSub" data-sub="{{id}}">
+        <i class="{{icon}}"></i><strong>{{label}}</strong><small>{{#if value}}{{value}}{{else}}noch offen{{/if}}</small>
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{#if speciesTabs}}
+    <div class="nscg-tabs nscg-species-tabs">
+      {{#each speciesTabs}}
+      <button type="button" class="nscg-tab {{#if active}}active{{/if}}" data-action="speciesTab" data-tab="{{id}}"><i class="{{icon}}"></i> {{label}} <span>{{count}}</span></button>
+      {{/each}}
+    </div>
+    {{#if activeMonster}}
+    <div class="nscg-tpl-active">
+      <img src="{{activeMonster.img}}" alt="" class="nscg-mini-img">
+      Gewählt: <strong>{{#if activeMonster.profileLabel}}{{activeMonster.profileLabel}} ({{activeMonster.name}}){{else}}{{activeMonster.name}}{{/if}}</strong>
+      – {{#if activeMonster.isBase}}als Basis (Statblock){{else}}als Volk{{/if}}
+      <button type="button" class="nscg-btn tiny" data-action="clearMonster" data-tooltip="Monster abwählen"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    {{/if}}
+    {{#if monsterHint}}<p class="nscg-hint">{{monsterHint}}</p>{{/if}}
+    {{#if monsterModes}}
+    <div class="nscg-methods nscg-monster-modes">
+      {{#each monsterModes}}
+      <button type="button" class="nscg-method {{#if active}}active{{/if}}" data-action="monsterMode" data-mode="{{id}}">
+        <i class="{{icon}}"></i><strong>{{label}}</strong><small>{{hint}}</small>
+      </button>
+      {{/each}}
+    </div>
+    <div class="nscg-sources nscg-types">
+      {{#each monsterTypes}}
+      <button type="button" class="nscg-source {{#if active}}active{{/if}}" data-action="monsterType" data-type="{{id}}">{{label}}</button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{/if}}
+    <div class="nscg-divider"><span>Auswahl</span></div>
+    <div class="nscg-toolbar">
+      <div class="nscg-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" data-search="{{kind}}" value="{{searchValue}}" placeholder="Suchen …">
+      </div>
+      <button type="button" class="nscg-btn small" data-action="randomPick" data-kind="{{kind}}">
+        <i class="fa-solid fa-dice"></i> Zufall
+      </button>
+    </div>
+
+    {{#if gridSources.length}}
+    <div class="nscg-sources" data-tooltip="Globaler Filter (auch in den Grundlagen) · Strg+Klick: nur diese Quelle">
+      {{#each gridSources}}
+      <button type="button" class="nscg-source {{#if active}}active{{/if}}" data-action="toggleSource" data-source="{{label}}">
+        {{#if active}}<i class="fa-solid fa-check"></i>{{/if}} {{label}}
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if empty}}
+    <p class="nscg-note">Keine Einträge gefunden. Prüfe die Quellenauswahl (dnd5e → Configure Sources) oder die Modul-Einstellungen.</p>
+    {{/if}}
+
+    {{#each sections}}
+    <section class="nscg-section">
+      {{#if label}}<h3 class="nscg-section-title">{{label}}</h3>{{/if}}
+      <div class="nscg-grid">
+        {{#each cards}}
+        <article class="nscg-card {{#if selected}}selected{{/if}} {{#if none}}none{{/if}}" data-name="{{name}}">
+          {{#if none}}<div class="nscg-card-none"><i class="fa-solid fa-ban"></i></div>{{else}}<div class="nscg-card-img" style="background-image: url('{{img}}')"></div>{{/if}}
+          {{#if badge}}<span class="nscg-badge">{{badge}}</span>{{/if}}
+          {{#if selected}}<span class="nscg-selected-mark"><i class="fa-solid fa-check"></i></span>{{/if}}
+          <div class="nscg-card-body">
+            <h4>{{name}}</h4>
+            <div class="nscg-tags">{{#each tags}}<span class="nscg-tag">{{this}}</span>{{/each}}</div>
+            <div class="nscg-card-actions {{#if none}}single{{/if}}">
+              {{#unless none}}<button type="button" class="nscg-btn tiny" data-action="showDetail" data-uuid="{{uuid}}">Mehr erfahren</button>{{/unless}}
+              {{#if canRoll}}<button type="button" class="nscg-btn tiny" data-action="rollProfile" data-profile="{{profileId}}" data-tooltip="Kompletten NSC nach diesem Profil würfeln"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
+              <button type="button" class="nscg-btn tiny gold-outline {{#if selected}}is-selected{{/if}}" data-action="select" data-kind="{{type}}" data-uuid="{{uuid}}" data-profile="{{profileId}}">
+                {{#if selected}}<i class="fa-solid fa-check"></i> Gewählt{{else}}Auswählen <i class="fa-solid fa-arrow-right"></i>{{/if}}
+              </button>
+            </div>
+          </div>
+        </article>
+        {{/each}}
+      </div>
+    </section>
+    {{/each}}
+    {{/if}}
+
+    {{!-- ---------- Attribute ---------- --}}
+    {{#if isAbilities}}{{> secAbilities}}{{/if}}
+
+    {{!-- ---------- Wahlen ---------- --}}
+    {{#if isChoices}}{{> secChoiceList this title="Offene Wahlen" rollLabel="Alles Offene würfeln" emptyText="Keine Wahlen nötig – wähle zuerst Volk und Rolle."}}{{/if}}
+
+    {{!-- ---------- Zauber ---------- --}}
+    {{#if isSpells}}{{> secChoiceList this title="Zauber" rollLabel="Alle Zauber würfeln" emptyText="Dieser NSC wirkt keine Zauber – oder Klasse/Stufe bringt noch keine mit."}}{{/if}}
+
+    {{!-- ---------- Ausrüstung ---------- --}}
+    {{#if isEquipment}}{{> secEquipment}}{{/if}}
+
+    {{!-- ---------- Übersicht ---------- --}}
+    {{#if isReview}}
+    {{#if monsterInfo}}
+    <div class="nscg-tpl-active">
+      <img src="{{monsterInfo.img}}" alt="" class="nscg-mini-img">
+      {{#if monsterInfo.isBase}}Basis: <strong>{{monsterInfo.name}}</strong>
+        {{#if monsterInfo.formula}}· TP {{#if monsterInfo.hpRoll}}gewürfelt {{monsterInfo.hpRoll}}{{else}}Durchschnitt{{/if}} ({{monsterInfo.formula}})
+        <button type="button" class="nscg-btn tiny" data-action="rollHp" data-tooltip="Monster-TP nach Formel würfeln"><i class="fa-solid fa-dice"></i> TP würfeln</button>{{/if}}
+      {{else}}Volk: <strong>{{#if monsterInfo.profileLabel}}{{monsterInfo.profileLabel}}{{else}}{{monsterInfo.name}}{{/if}}</strong> (aus {{monsterInfo.name}})
+        {{#if monsterInfo.profile}}<button type="button" class="nscg-btn tiny" data-action="rollProfile" data-profile="{{monsterInfo.profile}}" data-tooltip="Neu nach Profil würfeln"><i class="fa-solid fa-dice-d20"></i> Neu würfeln</button>{{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+    <div class="nscg-name-bar">
+      <label class="nscg-field">
+        <span>Name</span>
+        <div class="nscg-name-row">
+          <input type="text" data-field="name" value="{{state.name}}" placeholder="leer = Volk + Beruf">
+          <button type="button" class="nscg-icon-btn" data-action="rollName" data-tooltip="Namen würfeln (passend zum Volk)"><i class="fa-solid fa-dice"></i></button>
+        </div>
+      </label>
+      <div class="nscg-name-opts">
+        <select data-field="nameGender">
+          <option value="random" {{#if (eq state.nameGender "random")}}selected{{/if}}>m/w zufällig</option>
+          <option value="m" {{#if (eq state.nameGender "m")}}selected{{/if}}>männlich</option>
+          <option value="f" {{#if (eq state.nameGender "f")}}selected{{/if}}>weiblich</option>
+        </select>
+        <label data-tooltip="Name wird gewürfelt, sobald das Volk feststeht (auch bei Vorlagen, Profilen und Mehrfach-Erstellung)"><input type="checkbox" data-field="autoNames" {{#if state.autoNames}}checked{{/if}}> autom. Namen</label>
+        <a data-action="goStep" data-step="admin" data-tooltip="Namenslisten und Bildordner"><i class="fa-solid fa-gear"></i> Verwaltung</a>
+      </div>
+      <div class="nscg-art">
+        <div class="nscg-art-box" data-tooltip="Token">
+          {{#if art.token}}<img src="{{art.token}}" alt="">{{else}}<i class="fa-solid fa-circle-user"></i>{{/if}}
+          <span>Token</span>
+        </div>
+        <div class="nscg-art-box portrait" data-tooltip="Portrait (ohne eigenes Portrait = Token-Bild)">
+          {{#if art.portrait}}<img src="{{art.portrait}}" alt="">{{else if art.token}}<img src="{{art.token}}" alt="" class="dim">{{else}}<i class="fa-solid fa-image-portrait"></i>{{/if}}
+          <span>Portrait</span>
+        </div>
+        <div class="nscg-art-btns">
+          <button type="button" class="nscg-btn tiny" data-action="rerollArt" {{#unless art.configured}}disabled data-tooltip="Kein Bildordner für dieses Volk (Verwaltung)"{{/unless}}><i class="fa-solid fa-dice"></i> anderes Bild</button>
+          <button type="button" class="nscg-btn tiny" data-action="pickToken"><i class="fa-solid fa-folder-open"></i> Token wählen</button>
+          <button type="button" class="nscg-btn tiny" data-action="pickPortrait"><i class="fa-solid fa-folder-open"></i> Portrait wählen</button>
+        </div>
+      </div>
+    </div>
+    {{#if speciesRandom}}
+    <div class="nscg-tpl-active">
+      <i class="fa-solid fa-dice"></i> Volk zufällig: <strong>{{summary.species.name}}</strong> – wird bei „variieren“ für jeden NSC neu gewürfelt
+      <button type="button" class="nscg-btn tiny" data-action="lockSpecies" data-tooltip="Dieses Volk für alle NSCs behalten"><i class="fa-solid fa-lock"></i> Festhalten</button>
+    </div>
+    {{else if summary.species}}{{#if (eq state.step "review")}}
+    <div class="nscg-tpl-active nscg-locked">
+      <i class="fa-solid fa-lock"></i> Volk fest: <strong>{{summary.species.name}}</strong>
+      <button type="button" class="nscg-btn tiny" data-action="unlockSpecies" data-tooltip="Bei „variieren“ für jeden NSC ein neues Volk würfeln"><i class="fa-solid fa-lock-open"></i> Freigeben</button>
+    </div>
+    {{/if}}{{/if}}
+    {{#if faith.show}}
+    <div class="nscg-faith">
+      {{#if faith.faction}}<span><i class="fa-solid fa-ranking-star"></i> Fraktion: <strong>{{faith.faction}}</strong></span>{{/if}}
+      <label class="nscg-inline-field"><i class="fa-solid fa-hands-praying"></i> Gottheit
+        <select data-field="deity">{{#each faith.deities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      {{#if faith.domain}}<span><i class="fa-solid fa-sun"></i> Domäne: <strong>{{faith.domain}}</strong></span>{{/if}}
+      <small class="nscg-hint">wird in die Biografie des Bogens eingetragen</small>
+    </div>
+    {{/if}}
+    {{#if shopSection}}
+    <div class="nscg-shop {{#if shopSection.enabled}}on{{/if}}">
+      <button type="button" class="nscg-shop-head" data-action="toggleShopOpen" aria-expanded="{{#if shopSection.open}}true{{else}}false{{/if}}">
+        {{> navIcon svg="shop"}} <strong>Laden</strong> <small>{{shopSection.summary}}</small>
+        <i class="fa-solid {{#if shopSection.open}}fa-chevron-up{{else}}fa-chevron-down{{/if}}"></i>
+      </button>
+      {{#if shopSection.open}}
+      <div class="nscg-shop-body">
+        <label class="nscg-keep"><input type="checkbox" data-action="toggleShopEnabled" {{#if shopSection.enabled}}checked{{/if}}> als Händler einrichten</label>
+        <div class="nscg-shop-row"><span class="nscg-cap">Theme</span>
+          <span class="nscg-shop-dot" style="background: {{shopSection.ground}}"></span>
+          <select data-shop-field="theme">{{#each shopSection.themes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </div>
+        {{#if shopSection.hasTemplates}}
+        <div class="nscg-shop-row"><span class="nscg-cap">Vorlage</span>
+          <select data-shop-field="template">{{#each shopSection.templates}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </div>
+        {{/if}}
+        <div class="nscg-shop-row"><span class="nscg-cap">Ladenname</span>
+          <input type="text" data-shop-field="name" value="{{shopSection.name}}">
+          <button type="button" class="nscg-icon-btn" data-action="rerollShopName" data-tooltip="Neu würfeln"><i class="fa-solid fa-dice"></i></button>
+        </div>
+        {{#if shopSection.services}}<div class="nscg-shop-row"><span class="nscg-cap">Dienste</span><span>{{shopSection.services}}</span></div>{{/if}}
+        <p class="nscg-hint">Sortiment, Ankauf und Preise kommen aus Theme oder Vorlage und lassen sich danach im Händler einstellen. Händlerbild = NSC-Portrait, solange kein Ladenbild gesetzt ist. Der Ladenname steht in der Biografie.</p>
+      </div>
+      {{/if}}
+    </div>
+    {{/if}}
+    <div class="nscg-cr-row">
+      <label class="nscg-inline-field">HG <input type="text" data-field="cr" value="{{state.cr}}" {{#if state.crAuto}}class="auto"{{/if}}></label>
+      <label class="nscg-keep" data-tooltip="Etwa ⅔ der Klassenstufe (Stufe 1 → ½); bei Monster-Basis der Monster-HG"><input type="checkbox" data-field="crAuto" {{#if state.crAuto}}checked{{/if}}> automatisch</label>
+      <label class="nscg-inline-field">Stufe <select data-field="level">{{#each levels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>
+    </div>
+    {{#if hub}}
+    <div class="nscg-hub">
+      <details data-sec="abilities" {{#if hub.open.abilities}}open{{/if}}>
+        <summary><i class="fa-solid fa-dumbbell"></i> <strong>Attribute</strong> <span>{{hub.abilLine}}</span></summary>
+        <div class="nscg-hub-body">{{> secAbilities}}</div>
+      </details>
+      <details data-sec="choices" {{#if hub.open.choices}}open{{/if}}>
+        <summary><i class="fa-solid fa-list-check"></i> <strong>Wahlen</strong> <span>{{#if hub.choices.openCount}}<b class="warn">{{hub.choices.openCount}} offen</b>{{else}}{{hub.choices.total}} · alles gewählt{{/if}}</span></summary>
+        <div class="nscg-hub-body">{{> secChoiceList hub.choices title="Wahlen" rollLabel="Alles Offene würfeln" emptyText="Keine Wahlen nötig."}}</div>
+      </details>
+      <details data-sec="spells" {{#if hub.open.spells}}open{{/if}}>
+        <summary><i class="fa-solid fa-wand-sparkles"></i> <strong>Zauber</strong> <span>{{hub.spellLine}}{{#if hub.spells.openCount}} · <b class="warn">{{hub.spells.openCount}} offen</b>{{/if}}</span></summary>
+        <div class="nscg-hub-body">{{> secChoiceList hub.spells title="Zauber" rollLabel="Alle Zauber würfeln" emptyText="Dieser NSC wirkt keine Zauber."}}</div>
+      </details>
+      <details data-sec="equipment" {{#if hub.open.equipment}}open{{/if}}>
+        <summary><i class="fa-solid fa-shield-halved"></i> <strong>Ausrüstung</strong> <span>{{hub.equipLine}}</span></summary>
+        <div class="nscg-hub-body">{{> secEquipment}}</div>
+      </details>
+    </div>
+    {{/if}}
+    {{#if extras}}
+    <div class="nscg-hub">
+      <details data-sec="extras" {{#if extras.open}}open{{/if}}>
+        <summary><i class="fa-solid fa-medal"></i> <strong>Talente &amp; Merkmale</strong> <span>{{extras.line}}</span></summary>
+        <div class="nscg-hub-body">
+          {{#if extras.chosen.length}}
+          <div class="nscg-chosen">
+            {{#each extras.chosen}}
+            <button type="button" class="nscg-source active" data-action="{{#if (eq kind "feat")}}toggleFeat{{else}}toggleFeature{{/if}}" data-uuid="{{id}}" data-key="{{id}}" data-tooltip="Entfernen">
+              {{#if img}}<img src="{{img}}" alt="">{{/if}} {{name}} <i class="fa-solid fa-xmark"></i>
+            </button>
+            {{/each}}
+          </div>
+          {{/if}}
+          <div class="nscg-tabs">
+            {{#each extras.tabs}}<button type="button" class="nscg-tab {{#if active}}active{{/if}}" data-action="extraTab" data-tab="{{id}}"><i class="{{icon}}"></i> {{label}}</button>{{/each}}
+          </div>
+
+          {{#if extras.isFeats}}
+          <div class="nscg-sources">
+            {{#each extras.featCats}}<button type="button" class="nscg-source {{#if active}}active{{/if}}" data-action="featCat" data-cat="{{id}}">{{label}} <span>{{count}}</span></button>{{/each}}
+          </div>
+          <div class="nscg-search small"><i class="fa-solid fa-magnifying-glass"></i><input type="search" class="nscg-xsearch" data-target="feats" placeholder="Talent suchen …"></div>
+          <p class="nscg-hint">Voraussetzungen werden angezeigt, aber nicht erzwungen – NSCs dürfen alles. Talente mit Wahlen (z. B. Magic Initiate) erscheinen danach unter „Wahlen“.</p>
+          <div class="nscg-xlist" data-xlist="feats">
+            {{#each extras.featRows}}
+            <div class="nscg-xrow {{#if selected}}selected{{/if}}" data-q="{{name}}">
+              <img src="{{img}}" alt="">
+              <span class="nscg-xname">{{name}}</span>
+              {{#if prereq}}<span class="nscg-tag {{#if prereqWarn}}bad{{/if}}">{{prereq}}</span>{{/if}}
+              {{#if owned}}<span class="nscg-tag">schon vorhanden</span>{{/if}}
+              <small>{{badge}}</small>
+              <button type="button" class="nscg-btn tiny" data-action="showDetail" data-uuid="{{uuid}}">Mehr</button>
+              <button type="button" class="nscg-btn tiny gold-outline {{#if selected}}is-selected{{/if}}" data-action="toggleFeat" data-uuid="{{uuid}}">{{#if selected}}<i class="fa-solid fa-check"></i> Dabei{{else}}<i class="fa-solid fa-plus"></i> Hinzu{{/if}}</button>
+            </div>
+            {{/each}}
+          </div>
+          {{else}}
+          {{#if extras.libLoaded}}
+          <div class="nscg-sources">
+            {{#each extras.featureFilters}}<button type="button" class="nscg-source {{#if active}}active{{/if}}" data-action="featureFilter" data-filter="{{id}}">{{label}}</button>{{/each}}
+            <span class="nscg-hint">{{extras.featureCount}} Merkmale aus deinen Monster-Kompendien</span>
+          </div>
+          <div class="nscg-search small"><i class="fa-solid fa-magnifying-glass"></i><input type="search" class="nscg-xsearch" data-target="features" placeholder="Merkmal oder Monster suchen …"></div>
+          <p class="nscg-hint">Monstername im Text wird durch den NSC-Namen ersetzt, feste Rettungswurf-SG werden aus den Attributen des NSC berechnet.</p>
+          <div class="nscg-xlist" data-xlist="features">
+            {{#each extras.featureRows}}
+            <div class="nscg-xrow {{#if selected}}selected{{/if}}" data-q="{{name}} {{monsters}}">
+              <img src="{{img}}" alt="">
+              <span class="nscg-xname">{{name}}</span>
+              <span class="nscg-tag">{{activation}}</span>
+              {{#if owned}}<span class="nscg-tag">schon vorhanden</span>{{/if}}
+              <small>{{monsters}}</small>
+              <button type="button" class="nscg-btn tiny" data-action="showDetail" data-uuid="{{uuid}}">Mehr</button>
+              <button type="button" class="nscg-btn tiny gold-outline {{#if selected}}is-selected{{/if}}" data-action="toggleFeature" data-key="{{key}}">{{#if selected}}<i class="fa-solid fa-check"></i> Dabei{{else}}<i class="fa-solid fa-plus"></i> Hinzu{{/if}}</button>
+            </div>
+            {{/each}}
+          </div>
+          {{else}}
+          <p class="nscg-note"><i class="fa-solid fa-circle-info"></i> Die Merkmale werden einmalig aus allen Monster-Kompendien eingelesen. Das dauert ein paar Sekunden.</p>
+          <div class="nscg-quick"><button type="button" class="nscg-btn gold" data-action="loadFeatures"><i class="fa-solid fa-download"></i> Merkmale einlesen</button></div>
+          {{/if}}
+          {{/if}}
+        </div>
+      </details>
+    </div>
+    {{/if}}
+    <div class="nscg-review">
+      <div class="nscg-statblock">
+        <h2>{{review.name}}</h2>
+        <p class="nscg-typeline">{{review.typeLine}}</p>
+        <div class="nscg-stat-row">
+          <div><span>RK</span><strong>{{review.ac}}</strong></div>
+          <div><span>TP</span><strong>{{review.hp}}</strong><small>{{review.hpFormula}}</small></div>
+          <div><span>HG</span><strong>{{review.cr}}</strong></div>
+          <div><span>Übung</span><strong>+{{review.prof}}</strong></div>
+        </div>
+        <div class="nscg-abilities">
+          {{#each review.abilities}}
+          <div class="nscg-ability {{#if save}}save{{/if}}" {{#if save}}data-tooltip="Rettungswurf geübt"{{/if}}>
+            <span>{{label}}</span><strong>{{value}}</strong><em>{{mod}}</em>
+          </div>
+          {{/each}}
+        </div>
+        {{#if review.skills.length}}<p><b>Fertigkeiten</b> {{#each review.skills}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        {{#if review.senses.length}}<p><b>Sinne</b> {{#each review.senses}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        {{#if review.languages.length}}<p><b>Sprachen</b> {{#each review.languages}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        {{#if review.gold}}<p><b>Geld</b> {{review.gold}} GM</p>{{/if}}
+        {{#if review.slots.length}}<p><b>Zauberplätze</b> {{#each review.slots}}{{label}}: {{max}}{{#unless @last}} · {{/unless}}{{/each}}{{#if review.spellAbility}} ({{review.spellAbility}}){{/if}}</p>{{/if}}
+      </div>
+
+      <div class="nscg-review-items">
+        {{#each review.groups}}
+        <h3 class="nscg-section-title">{{label}}</h3>
+        <div class="nscg-item-list">
+          {{#each items}}<div class="nscg-item {{#if equipped}}equipped{{/if}}"><img src="{{img}}" alt=""><span>{{name}}</span>{{#if equipped}}<i class="fa-solid fa-shield-halved" data-tooltip="Angelegt"></i>{{/if}}</div>{{/each}}
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{#if warnings.length}}
+    <div class="nscg-warnings">
+      <strong><i class="fa-solid fa-triangle-exclamation"></i> Hinweise beim Aufbau</strong>
+      <ul>{{#each warnings}}<li>{{this}}</li>{{/each}}</ul>
+    </div>
+    {{/if}}
+    {{/if}}
+  </main>
+
+  {{!-- ============ Fußleiste ============ --}}
+{{#unless isAdmin}}
+  <footer class="nscg-footer">
+    <button type="button" class="nscg-btn" data-action="prev" {{#if isFirst}}disabled{{/if}}><i class="fa-solid fa-arrow-left"></i> Zurück</button>
+    <span class="nscg-step-count">Schritt {{stepNumber}} von {{stepCount}}</span>
+    <div class="nscg-create">
+      {{#if isLast}}
+      <button type="button" class="nscg-btn" data-action="saveTemplate" data-tooltip="Aktuelle Auswahl als eigene Vorlage speichern"><i class="fa-solid fa-floppy-disk"></i> Als Vorlage</button>
+      <label class="nscg-batch" data-tooltip="Mehrere NSCs auf einmal – landen in einem Unterordner">
+        Anzahl <input type="number" min="1" max="30" data-field="batchCount" value="{{state.batchCount}}">
+      </label>
+      <label class="nscg-keep" data-tooltip="Jeder NSC bekommt neue Werte, Wahlen, Namen und Bilder. Selbst gewähltes Volk bleibt fest, ein zufälliges wird neu gewürfelt.">
+        <input type="checkbox" data-field="batchVary" {{#if state.batchVary}}checked{{/if}}> variieren
+      </label>
+      {{/if}}
+      {{#if canCreate}}
+      <button type="button" class="nscg-btn" data-action="createNpc" data-keep="1" data-tooltip="Erstellen und mit denselben Einstellungen gleich den nächsten bauen (neuer Name und neues Bild)"><i class="fa-solid fa-repeat"></i> & nächster</button>
+      <button type="button" class="nscg-btn gold" data-action="createNpc" data-tooltip="Offene Wahlen werden automatisch gefüllt"><i class="fa-solid fa-user-plus"></i> {{#if isLast}}NSC erstellen{{else}}Jetzt erstellen{{/if}}</button>
+      {{/if}}
+      {{#unless isLast}}<button type="button" class="nscg-btn {{#unless canCreate}}gold{{/unless}}" data-action="next" {{#if isFirst}}{{#unless canCreate}}data-tooltip="Oder oben einen Einstieg wählen"{{/unless}}{{/if}}>Weiter <i class="fa-solid fa-arrow-right"></i></button>{{/unless}}
+    </div>
+  </footer>
+  {{/unless}}
+
+  {{!-- ============ Detailansicht ============ --}}
+  {{#if detail}}
+  <aside class="nscg-detail">
+    <header class="nscg-detail-head">
+      <div class="nscg-card-bg" style="background-image: url('{{detail.img}}')"></div>
+      <button type="button" class="nscg-icon-btn nscg-detail-close" data-action="closeDetail"><i class="fa-solid fa-xmark"></i></button>
+      <img src="{{detail.img}}" alt="">
+      <div>
+        <span class="nscg-badge static">{{detail.badge}}</span>
+        <h2>{{detail.name}}</h2>
+        <div class="nscg-tags">{{#each detail.tags}}<span class="nscg-tag">{{this}}</span>{{/each}}</div>
+      </div>
+    </header>
+    <div class="nscg-detail-body" data-scroll-key="detail">
+      {{#if detail.advancements.length}}
+      <div class="nscg-divider"><span>Gewährt</span></div>
+      <ul class="nscg-adv-list">
+        {{#each detail.advancements}}
+        <li>
+          {{#if ../detail.showLevels}}<span class="nscg-adv-level">{{level}}</span>{{/if}}
+          <div>
+            <strong>{{title}}</strong>
+            {{#if grants}}<small>{{grants}}</small>{{else if hint}}<small>{{hint}}</small>{{/if}}
+          </div>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+      <div class="nscg-divider"><span>Beschreibung</span></div>
+      <div class="nscg-desc">{{{detail.description}}}</div>
+    </div>
+    {{#if detail.selectable}}
+    <footer class="nscg-detail-foot">
+      <button type="button" class="nscg-btn gold" data-action="select" data-kind="{{detail.kind}}" data-uuid="{{detail.uuid}}">
+        {{#if detail.isSelected}}<i class="fa-solid fa-check"></i> Gewählt{{else}}Auswählen <i class="fa-solid fa-arrow-right"></i>{{/if}}
+      </button>
+    </footer>
+    {{/if}}
+  </aside>
+  {{/if}}
+</div>
