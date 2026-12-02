@@ -49,6 +49,7 @@ Bei jeder Händler-Rolle erscheint derselbe Abschnitt auch ohne die Kachel – d
 - Alle Spielinhalte (Völker, Klassen, Zauber, Monster, Items) kommen aus deinen eigenen Kompendien; das Modul enthält keine Regeltexte.
 
 ## Änderungen
+- **0.25.1** – Laden-Kacheln einheitlich: höchstens fünf je Zeile, alle gleich hoch, Bild im festen Seitenverhältnis, Rollen auf zwei Zeilen begrenzt.
 - **0.25.0** – Startkacheln mit gemalten Bildern (Magnific) · Laden-Kacheln zeigen das Banner des Themes (benötigt Impcraft · Händler 0.13.1, sonst wie bisher die Grundfarbe) · Rollen den neuen Händler-Themes zugeordnet: Schneider, Tuchhändler, Weber, Färber, Kürschner und Schuster → Schneiderei, Kräuterkundige → Kräuterhändler, Rüstungsschmied → Waffen und Rüstungen; dazu englische Ladennamen für die drei Themes · keine Nummern mehr an der Navigationsleiste.
 - **0.24.0** – Laden: neue Auswahl **Ortsgröße** (Dorf, Stadt, Großstadt). Der Händler bekommt beim Erstellen sofort ein Sortiment passend zu Theme und Ortsgröße (benötigt Impcraft · Händler 0.12.0; ältere Versionen blenden die Auswahl aus). „keine“ lässt das Lager wie bisher leer.
 - **0.23.0** – Geschlecht direkt auf der Startseite wählbar (zufällig / männlich / weiblich, gleiche Einstellung wie unter Standards) · Hinweis, wenn ein Monstervolk ein festes Geschlecht hat · neues Vollbild-Stimmungsbild „NSC-Schmiede“ statt des Stadtbilds.
