@@ -45,10 +45,11 @@ Bei jeder Händler-Rolle erscheint derselbe Abschnitt auch ohne die Kachel – d
 ## Lizenzen
 - Schrift **Spectral**: SIL Open Font License 1.1 (`assets/fonts/Spectral-OFL.txt`), lokal eingebunden.
 - Zierelemente (`assets/ui/`): eigene SVG-Grafiken, aus Impcraft · Landingpage übernommen.
-- Stimmungsbild „NSC-Schmiede“ (`assets/moods/schmiede.jpg`): KI-generiert mit Magnific.
+- Stimmungsbild „NSC-Schmiede“ (`assets/moods/schmiede.jpg`) und die Bilder der Startkacheln (`assets/start/`): KI-generiert mit Magnific.
 - Alle Spielinhalte (Völker, Klassen, Zauber, Monster, Items) kommen aus deinen eigenen Kompendien; das Modul enthält keine Regeltexte.
 
 ## Änderungen
+- **0.25.0** – Startkacheln mit gemalten Bildern (Magnific) · Laden-Kacheln zeigen das Banner des Themes (benötigt Impcraft · Händler 0.13.1, sonst wie bisher die Grundfarbe) · Rollen den neuen Händler-Themes zugeordnet: Schneider, Tuchhändler, Weber, Färber, Kürschner und Schuster → Schneiderei, Kräuterkundige → Kräuterhändler, Rüstungsschmied → Waffen und Rüstungen; dazu englische Ladennamen für die drei Themes · keine Nummern mehr an der Navigationsleiste.
 - **0.24.0** – Laden: neue Auswahl **Ortsgröße** (Dorf, Stadt, Großstadt). Der Händler bekommt beim Erstellen sofort ein Sortiment passend zu Theme und Ortsgröße (benötigt Impcraft · Händler 0.12.0; ältere Versionen blenden die Auswahl aus). „keine“ lässt das Lager wie bisher leer.
 - **0.23.0** – Geschlecht direkt auf der Startseite wählbar (zufällig / männlich / weiblich, gleiche Einstellung wie unter Standards) · Hinweis, wenn ein Monstervolk ein festes Geschlecht hat · neues Vollbild-Stimmungsbild „NSC-Schmiede“ statt des Stadtbilds.
 - **0.22.0** – Mehrsprachig Deutsch/Englisch (Sprachdateien `lang/de.json`, `lang/en.json`): gesamte Oberfläche, Meldungen, Dialoge, Einstellungen, Kategorien, Völkerprofile, Vorlagennamen, Biografie-Zeilen und Hinweise beim Aufbau · Prüfskript für die Sprachdateien.

@@ -67,7 +67,7 @@
       "Dabei": "Included",
       "DasHaendlerModulMeldetKeine": "The merchant module reports no themes.",
       "DieMerkmaleWerdenEinmaligAus": "The features are read once from all monster compendiums. This takes a few seconds.",
-      "DieThemesKommenAusDem": "The themes come from the merchant module, custom themes included. The colour is the shop's base colour.",
+      "DieThemesKommenAusDem": "The themes come from the merchant module, custom themes included. Image and colour are the shop's banner and base colour.",
       "Dienste": "Services",
       "DiesesVolkFuerAlleNSCs": "Keep this species for all NPCs",
       "Dnd5eFraktionDerNSCWird": "dnd5e faction: the NPC is added as a member on creation (visible on the faction sheet and in the Campaign Codex widget).",

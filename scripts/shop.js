@@ -12,13 +12,13 @@ export function merchantApi() {
 
 /** Beruf (Vorlagen-ID) → Händler-Theme. Alle Priester-Vorlagen → Tempel. */
 const ROLE_THEME = {
-  blacksmith: "smith", armorer: "smith",
+  blacksmith: "smith", armorer: "armory",
   "component-dealer": "arcane", appraiser: "arcane", "rune-carver": "arcane",
-  apothecary: "alchemy", alchemist: "alchemy", herbalist: "alchemy",
+  apothecary: "alchemy", alchemist: "alchemy", herbalist: "herbalist",
   merchant: "general", shopkeeper: "general", trader: "general", peddler: "general", outfitter: "general",
   "spice-merchant": "general", tinker: "general", "relic-peddler": "general", baker: "general", butcher: "general",
-  clothier: "general", tailor: "general", cobbler: "general", leatherworker: "general", candlemaker: "general",
-  potter: "general", weaver: "general", pawnbroker: "general", "caravan-master": "general",
+  leatherworker: "general", candlemaker: "general", potter: "general", pawnbroker: "general", "caravan-master": "general",
+  clothier: "tailor", tailor: "tailor", weaver: "tailor", dyer: "tailor", furrier: "tailor", cobbler: "tailor",
   innkeeper: "tavern", barkeep: "tavern", brewer: "tavern", vintner: "tavern",
   jeweler: "jeweler", goldsmith: "jeweler",
   bowyer: "bowyer",
@@ -54,7 +54,10 @@ const SHOP_WORDS = {
   scribe: { a: ["Patient", "Ink-Stained", "Careful", "Learned", "Silent", "Golden"], n: ["Quill", "Scroll", "Page", "Seal", "Map", "Ledger"] },
   stable: { a: ["Gentle", "Sturdy", "Galloping", "Dusty", "Proud", "Old"], n: ["Mare", "Saddle", "Horseshoe", "Bridle", "Stallion", "Hayloft"] },
   fence: { a: ["Shady", "Quiet", "Crooked", "Hollow", "Last", "Second"], n: ["Corner", "Door", "Pocket", "Candle", "Coin", "Alley"] },
-  harbor: { a: ["Salty", "Rolling", "Anchored", "Windy", "Tarred", "Leaky"], n: ["Anchor", "Gull", "Net", "Barrel", "Rope", "Tide"] }
+  harbor: { a: ["Salty", "Rolling", "Anchored", "Windy", "Tarred", "Leaky"], n: ["Anchor", "Gull", "Net", "Barrel", "Rope", "Tide"] },
+  tailor: { a: ["Silver", "Velvet", "Golden", "Crooked", "Fine", "Woven"], n: ["Needle", "Thimble", "Thread", "Spool", "Cloak", "Button"] },
+  herbalist: { a: ["Green", "Wild", "Dewy", "Gentle", "Hidden", "Sleepy"], n: ["Sage", "Nettle", "Willow", "Thyme", "Clover", "Root"] },
+  armory: { a: ["Steel", "Iron", "Steadfast", "Polished", "Gleaming", "Ironbound"], n: ["Shield", "Blade", "Helm", "Gauntlet", "Bastion", "Halberd"] }
 };
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];

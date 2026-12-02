@@ -2,7 +2,7 @@
   "id": "impcraft-nscgenerator",
   "title": "Impcraft · NSC-Generator",
   "description": "Erstellt NSCs für dnd5e als normale NPC-Akteure aus den Kompendien: Volk, Rolle (Berufe, Archetypen, eigene Vorlagen), Hintergrund, Klasse und Wahlen über die Advancements des Systems; Monster abwandeln, Namen, Token und Portraits aus Bildordnern, Mitgliedschaft in dnd5e-Fraktionen, eigenes Pantheon. Optional Läden über Impcraft · Händler.",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "authors": [
     {
       "name": "Impcraft",
@@ -12,7 +12,7 @@
   "url": "https://github.com/impcraft-vtt/impcraft-nscgenerator",
   "readme": "https://github.com/impcraft-vtt/impcraft-nscgenerator/blob/main/README.md",
   "manifest": "https://github.com/impcraft-vtt/impcraft-nscgenerator/releases/latest/download/module.json",
-  "download": "https://github.com/impcraft-vtt/impcraft-nscgenerator/releases/download/v0.24.0/impcraft-nscgenerator.zip",
+  "download": "https://github.com/impcraft-vtt/impcraft-nscgenerator/releases/download/v0.25.0/impcraft-nscgenerator.zip",
   "bugs": "https://github.com/impcraft-vtt/impcraft-nscgenerator/issues",
   "changelog": "https://github.com/impcraft-vtt/impcraft-nscgenerator/blob/main/README.md#änderungen",
   "compatibility": {

@@ -240,7 +240,7 @@
     {{#each steps}}
     <button type="button" class="nscg-nav {{#if active}}active{{/if}} {{#if done}}done{{/if}} {{#if auto}}auto{{/if}} {{#if soon}}soon{{/if}}"
             data-action="goStep" data-step="{{id}}" data-tooltip="{{label}}" aria-label="{{label}}" {{#if soon}}disabled{{/if}}>
-      <span class="nscg-nav-icon">{{> navIcon svg=svg}}<span class="nscg-nav-num">{{num}}</span></span>
+      <span class="nscg-nav-icon">{{> navIcon svg=svg}}</span>
       <span class="nscg-nav-label">{{label}}</span>
       {{#if soon}}<span class="nscg-soon">{{localize "NSCG.UI.Bald"}}</span>{{else if done}}<i class="fa-solid fa-check nscg-nav-check"></i>{{else if auto}}<i class="fa-solid fa-check nscg-nav-check auto" data-tooltip="{{localize "NSCG.UI.AutomatischGefuellt"}}"></i>{{/if}}
     </button>
@@ -303,17 +303,17 @@
     {{!-- ---------- Start ---------- --}}
     {{#if isBasics}}
     <div class="nscg-start {{#if hasMerchant}}four{{/if}}">
-      <button type="button" class="nscg-start-tile gold" data-action="startNpc">
+      <button type="button" class="nscg-start-tile gold img-npc" data-action="startNpc">
         {{> navIcon svg="npc" size=44}}<strong>{{localize "NSCG.UI.NeuerNSC"}}</strong><small>{{localize "NSCG.UI.VolkWaehlenRolleFertigAlles"}}</small>
       </button>
-      <button type="button" class="nscg-start-tile" data-action="startMonster">
+      <button type="button" class="nscg-start-tile img-monster" data-action="startMonster">
         {{> navIcon svg="monster" size=44}}<strong>{{localize "NSCG.UI.MonsterAbwandeln"}}</strong><small>{{localize "NSCG.UI.StatblockAusDemKompendiumUebernehmen"}}</small>
       </button>
-      <button type="button" class="nscg-start-tile" data-action="randomAll">
+      <button type="button" class="nscg-start-tile img-random" data-action="randomAll">
         {{> navIcon svg="dice" size=44}}<strong>{{localize "NSCG.UI.KomplettWuerfeln"}}</strong><small>{{localize "NSCG.UI.EinKlickVolkNachVoelker"}}</small>
       </button>
       {{#if hasMerchant}}
-      <button type="button" class="nscg-start-tile" data-action="startShop">
+      <button type="button" class="nscg-start-tile img-shop" data-action="startShop">
         {{> navIcon svg="shoptile" size=44}}<strong>{{localize "NSCG.UI.LadenEroeffnen"}}</strong><small>{{localize "NSCG.UI.ThemeWaehlenHaendlerWuerfelnWird"}}</small>
       </button>
       {{/if}}
@@ -376,7 +376,7 @@
     <div class="nscg-shop-themes">
       {{#each shopThemes}}
       <button type="button" class="nscg-shop-theme {{#if active}}active{{/if}}" data-action="pickShopTheme" data-theme="{{key}}">
-        <span class="nscg-shop-swatch" style="background: linear-gradient(135deg, {{ground}}, #0B111D)"></span>
+        <span class="nscg-shop-swatch {{#if banner}}img{{/if}}" style="background: {{#if banner}}linear-gradient(90deg, {{ground}}cc, transparent 55%), url('{{banner}}') right center / cover no-repeat, {{/if}}linear-gradient(135deg, {{ground}}, #0B111D)"></span>
         <strong>{{name}}</strong>
         <small>{{roles}}{{#if more}} {{more}}{{/if}}</small>
       </button>
