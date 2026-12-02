@@ -38,7 +38,7 @@ Der Knopf in der Titelleiste schaltet zwischen Fenster und Vollbild um; die Wahl
 Ist **Impcraft · Händler** aktiv und bietet die Schnittstelle `createMerchant`, erscheint auf der Startseite die Kachel **Laden eröffnen**:
 1. Theme wählen – die Liste kommt aus dem Händler-Modul, eigene Themes eingeschlossen.
 2. Volk wählen, dann eine passende Rolle (z. B. Schmied, Alchemist, Wirt, Priester).
-3. In der Übersicht ist der Abschnitt **Laden** ausgefüllt: Theme, optional eine Händler-Vorlage, Ladenname (englisch, würfelbar), Dienste.
+3. In der Übersicht ist der Abschnitt **Laden** ausgefüllt: Theme, optional eine Händler-Vorlage, **Ortsgröße** (Dorf, Stadt, Großstadt – ab Impcraft · Händler 0.12.0), Ladenname (englisch, würfelbar), Dienste. Mit Ortsgröße würfelt der Händler beim Erstellen gleich das passende Sortiment aus; die zuletzt gewählte Ortsgröße bleibt für die nächsten Läden stehen.
 
 Bei jeder Händler-Rolle erscheint derselbe Abschnitt auch ohne die Kachel – dann zugeklappt und erst nach Klick auf „als Händler einrichten“ aktiv. Beim Erstellen richtet der Händler den Laden selbst ein; der Generator schreibt keine Händlerdaten. Der Ladenname steht in der Biografie.
 
@@ -49,6 +49,7 @@ Bei jeder Händler-Rolle erscheint derselbe Abschnitt auch ohne die Kachel – d
 - Alle Spielinhalte (Völker, Klassen, Zauber, Monster, Items) kommen aus deinen eigenen Kompendien; das Modul enthält keine Regeltexte.
 
 ## Änderungen
+- **0.24.0** – Laden: neue Auswahl **Ortsgröße** (Dorf, Stadt, Großstadt). Der Händler bekommt beim Erstellen sofort ein Sortiment passend zu Theme und Ortsgröße (benötigt Impcraft · Händler 0.12.0; ältere Versionen blenden die Auswahl aus). „keine“ lässt das Lager wie bisher leer.
 - **0.23.0** – Geschlecht direkt auf der Startseite wählbar (zufällig / männlich / weiblich, gleiche Einstellung wie unter Standards) · Hinweis, wenn ein Monstervolk ein festes Geschlecht hat · neues Vollbild-Stimmungsbild „NSC-Schmiede“ statt des Stadtbilds.
 - **0.22.0** – Mehrsprachig Deutsch/Englisch (Sprachdateien `lang/de.json`, `lang/en.json`): gesamte Oberfläche, Meldungen, Dialoge, Einstellungen, Kategorien, Völkerprofile, Vorlagennamen, Biografie-Zeilen und Hinweise beim Aufbau · Prüfskript für die Sprachdateien.
 - **0.21.0** – Erste öffentliche Version unter dem Namen **impcraft-nscgenerator**: Look der Impcraft-Landingpage (Nachtblau, flache Goldlinien, eckige Kästen, Spectral) · Navigation mit eigenen Symbolen, im Fenster als Symbolleiste, ab 1300 px als breite Leiste · Umschalter Fenster/Vollbild · Laden eröffnen mit Impcraft · Händler (sobald dessen Schnittstelle `createMerchant` verfügbar ist) · Fraktionen über dnd5e-Fraktionsakteure mit Mitgliedschaft · eigenes Pantheon statt eingebauter Götter · keine Setting-Inhalte mehr im Modul · Export/Import aller Verwaltungsdaten · einmalige Übernahme der Einstellungen aus dem alten „nsc-generator“.

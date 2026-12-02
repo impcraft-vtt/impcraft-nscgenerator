@@ -945,8 +945,23 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const theme = (s.shopFlow && s.shop?.theme) || themeForTemplate(tpl?.id);
     if (!theme) { if (!s.shopFlow) s.shop = null; return; }
     if (!s.shop || (!s.shop.themeManual && s.shop.theme !== theme)) {
-      s.shop = { enabled: !!s.shopFlow, theme, template: "", name: rollShopName(theme), open: !!s.shopFlow, themeManual: !!s.shopFlow };
+      s.shop = { enabled: !!s.shopFlow, theme, template: "", name: rollShopName(theme), open: !!s.shopFlow, themeManual: !!s.shopFlow, settlement: this._shopSettlement() };
     } else if (vary) s.shop.name = rollShopName(s.shop.theme);
+  }
+
+  /** Ortsgrößen des Händler-Moduls (ab 0.12.0); ältere Versionen kennen sie nicht → leer. */
+  _merchantSettlements() {
+    const api = merchantApi();
+    if (typeof api?.listSettlements !== "function") return [];
+    try { return api.listSettlements() ?? []; } catch { return []; }
+  }
+
+  /** Zuletzt gewählte Ortsgröße (bleibt für die nächsten Händler stehen), sonst Stadt. */
+  _shopSettlement() {
+    const keys = this._merchantSettlements().map(x => x.key);
+    if (!keys.length) return "";
+    return this._lastSettlement !== undefined && (this._lastSettlement === "" || keys.includes(this._lastSettlement)) ? this._lastSettlement
+      : (keys.includes("town") ? "town" : keys[0]);
   }
 
   _prepareShopSection() {
@@ -957,6 +972,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const th = themes.find(t => t.key === s.shop.theme) ?? themes[0];
     let tpls = [];
     try { tpls = api.listMerchantTemplates?.() ?? []; } catch { tpls = []; }
+    const settlements = this._merchantSettlements();
+    if (settlements.length && s.shop.settlement === undefined) s.shop.settlement = this._shopSettlement();
+    const setName = settlements.find(x => x.key === s.shop.settlement)?.name;
     return {
       ...s.shop,
       themeName: th?.name ?? s.shop.theme,
@@ -965,7 +983,9 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       themes: themes.map(t => ({ value: t.key, label: t.name, selected: t.key === s.shop.theme })),
       templates: [{ value: "", label: T("— keine (Theme-Standard) —") }, ...tpls.map(t => ({ value: t.id, label: t.name, selected: t.id === s.shop.template }))],
       hasTemplates: tpls.length > 0,
-      summary: s.shop.enabled ? `${th?.name ?? s.shop.theme} · ${s.shop.name}` : T("wird kein Händler")
+      hasSettlements: settlements.length > 0,
+      settlements: [{ value: "", label: T("— keine (Lager bleibt leer) —") }, ...settlements.map(x => ({ value: x.key, label: x.name, selected: x.key === s.shop.settlement }))],
+      summary: s.shop.enabled ? [th?.name ?? s.shop.theme, setName, s.shop.name].filter(Boolean).join(" · ") : T("wird kein Händler")
     };
   }
 
@@ -985,7 +1005,10 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const api = merchantApi();
     if (!api || !s.shop?.enabled) return false;
     try {
-      await api.createMerchant(actor, { theme: s.shop.theme, template: s.shop.template || null, shopName: s.shop.name });
+      const opts = { theme: s.shop.theme, template: s.shop.template || null, shopName: s.shop.name };
+      // Sortiment passend zur Ortsgröße gleich mit auswürfeln (Händler ab 0.12.0)
+      if (s.shop.settlement && typeof api.listSettlements === "function") opts.settlement = s.shop.settlement;
+      await api.createMerchant(actor, opts);
       return true;
     } catch (err) {
       console.error(`${MODULE_ID} | Händler konnte nicht eingerichtet werden`, err);
@@ -1087,7 +1110,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const s = this.gen;
     const theme = target.dataset.theme;
     s.shopFlow = true;
-    s.shop = { enabled: true, theme, template: "", name: rollShopName(theme), open: true, themeManual: true };
+    s.shop = { enabled: true, theme, template: "", name: rollShopName(theme), open: true, themeManual: true, settlement: this._shopSettlement() };
     s.step = (s.species || s.monster) ? "profession" : "species";
     this._resetScroll(); this.render();
   }
@@ -1408,6 +1431,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (f === "name") { sh.name = el.value.trim() || rollShopName(sh.theme); return; }
       if (f === "theme") { sh.theme = el.value; sh.themeManual = true; sh.name = rollShopName(el.value); }
       if (f === "template") sh.template = el.value;
+      if (f === "settlement") { sh.settlement = el.value; this._lastSettlement = el.value; }
       this.render();
     }));
     root.querySelectorAll("[data-field]").forEach(el => {

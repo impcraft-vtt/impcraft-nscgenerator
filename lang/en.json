@@ -276,7 +276,9 @@
       "Zufaellig": "random",
       "Zufall": "Random",
       "Zuletzt": "Recent:",
-      "Zurueck": "Back"
+      "Zurueck": "Back",
+      "Ortsgroesse": "Settlement size",
+      "SortimentWirdAusgewuerfelt": "The stock is rolled right away to fit the theme and settlement size – a city has more and pricier goods than a village. Buying and prices come from the theme or template; everything can be changed in the merchant afterwards. Merchant image = NPC portrait until a shop image is set. The shop name goes into the biography."
     },
     "JS": {
       "1514131210_t5kp": "15, 14, 13, 12, 10, 8 – assign freely.",
@@ -556,7 +558,8 @@
       "ZauberattributV_aphz": "spellcasting ability {v}",
       "Zugbeginn_mp7o": "Start of turn",
       "Zugende_3eef": "End of turn",
-      "Zwerg_9g2g": "Dwarf"
+      "Zwerg_9g2g": "Dwarf",
+      "KeineLagerBleibtLeer_nidb": "— none (stock stays empty) —"
     }
   }
 }

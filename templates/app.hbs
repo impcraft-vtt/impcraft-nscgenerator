@@ -777,12 +777,17 @@
           <select data-shop-field="template">{{#each shopSection.templates}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
         </div>
         {{/if}}
+        {{#if shopSection.hasSettlements}}
+        <div class="nscg-shop-row"><span class="nscg-cap">{{localize "NSCG.UI.Ortsgroesse"}}</span>
+          <select data-shop-field="settlement">{{#each shopSection.settlements}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </div>
+        {{/if}}
         <div class="nscg-shop-row"><span class="nscg-cap">{{localize "NSCG.UI.Ladenname"}}</span>
           <input type="text" data-shop-field="name" value="{{shopSection.name}}">
           <button type="button" class="nscg-icon-btn" data-action="rerollShopName" data-tooltip="{{localize "NSCG.UI.NeuWuerfeln"}}"><i class="fa-solid fa-dice"></i></button>
         </div>
         {{#if shopSection.services}}<div class="nscg-shop-row"><span class="nscg-cap">{{localize "NSCG.UI.Dienste"}}</span><span>{{shopSection.services}}</span></div>{{/if}}
-        <p class="nscg-hint">{{localize "NSCG.UI.SortimentAnkaufUndPreiseKommen"}}</p>
+        <p class="nscg-hint">{{#if shopSection.hasSettlements}}{{localize "NSCG.UI.SortimentWirdAusgewuerfelt"}}{{else}}{{localize "NSCG.UI.SortimentAnkaufUndPreiseKommen"}}{{/if}}</p>
       </div>
       {{/if}}
     </div>

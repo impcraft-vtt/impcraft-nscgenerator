@@ -276,7 +276,9 @@
       "Zufaellig": "zufällig",
       "Zufall": "Zufall",
       "Zuletzt": "Zuletzt:",
-      "Zurueck": "Zurück"
+      "Zurueck": "Zurück",
+      "Ortsgroesse": "Ortsgröße",
+      "SortimentWirdAusgewuerfelt": "Das Sortiment wird passend zu Theme und Ortsgröße gleich mit ausgewürfelt – in der Großstadt mehr und Teureres als im Dorf. Ankauf und Preise kommen aus Theme oder Vorlage, alles lässt sich danach im Händler ändern. Händlerbild = NSC-Portrait, solange kein Ladenbild gesetzt ist. Der Ladenname steht in der Biografie."
     },
     "JS": {
       "1514131210_t5kp": "15, 14, 13, 12, 10, 8 – frei zuweisen.",
@@ -556,7 +558,8 @@
       "ZauberattributV_aphz": "Zauberattribut {v}",
       "Zugbeginn_mp7o": "Zugbeginn",
       "Zugende_3eef": "Zugende",
-      "Zwerg_9g2g": "Zwerg"
+      "Zwerg_9g2g": "Zwerg",
+      "KeineLagerBleibtLeer_nidb": "— keine (Lager bleibt leer) —"
     }
   }
 }
