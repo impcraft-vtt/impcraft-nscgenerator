@@ -634,8 +634,8 @@
 
 /* Vollbild: Stimmungsbild hinter allem */
 .nsc-generator.nscg-full .window-content {
-  background: linear-gradient(90deg, rgba(8,12,22,.94) 0%, rgba(8,12,22,.72) 28%, rgba(8,12,22,.66) 70%, rgba(8,12,22,.9) 100%),
-    #0B111D url("../assets/moods/stadt.jpg") center / cover no-repeat;
+  background: linear-gradient(90deg, rgba(8,12,22,.94) 0%, rgba(8,12,22,.7) 28%, rgba(8,12,22,.55) 70%, rgba(8,12,22,.78) 100%),
+    #0B111D url("../assets/moods/schmiede.jpg") center / cover no-repeat;
 }
 .nsc-generator.nscg-full { box-shadow: none; }
 

@@ -219,6 +219,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       applyTemplate: this._onApplyTemplate,
       rollName: this._onRollName,
       setFlow: this._onSetFlow,
+      setGender: this._onSetGender,
       extraTab: this._onExtraTab,
       featCat: this._onFeatCat,
       featureFilter: this._onFeatureFilter,
@@ -364,6 +365,7 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       isBasics: s.step === "basics",
       isShop: s.step === "shop",
+      genderFixed: (() => { const g = s.monster && s.monsterMode === "species" ? profileById(s.speciesProfile)?.gender : null; return g ? T(g === "f" ? "weiblich" : "männlich") : null; })(),
       hasMerchant: !!merchantApi(),
       isFull: !!this._full,
       isAdmin: s.step === "admin",
@@ -1058,6 +1060,18 @@ export class NscGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       this.render();
     });
     input.click();
+  }
+
+  /** Geschlecht auf der Startseite: zufällig / männlich / weiblich (gleiche Einstellung wie unter Standards). */
+  static _onSetGender(event, target) {
+    const g = target.dataset.gender;
+    if (!["random", "m", "f"].includes(g)) return;
+    this.gen.nameGender = g;
+    game.settings.set(MODULE_ID, "nameGender", g);
+    this.gen.gender = null;
+    if (this.gen.nameFromProfile) this._rollName();
+    this.gen.artPending = true;
+    this.render();
   }
 
   static _onStartShop() {

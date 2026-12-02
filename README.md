@@ -1,4 +1,4 @@
-# Impcraft · NSC-Generator (v0.22.0)
+# Impcraft · NSC-Generator (v0.23.0)
 
 NSC-Generator für Foundry VTT V14 mit dnd5e 6.x. Erstellt NSCs als ganz normale NPC-Akteure aus deinen Kompendien – mit den Advancements des Systems, also so, wie auch ein Charakter aufgebaut wird.
 
@@ -13,7 +13,7 @@ NSC-Generator für Foundry VTT V14 mit dnd5e 6.x. Erstellt NSCs als ganz normale
 Beim ersten Start übernimmt der neue Generator die Einstellungen des alten Moduls einmalig: eigene Vorlagen, Namenslisten, Bildordner, Namensformat (Welt, beim SL) sowie Völker-Häufigkeit, Ablauf, Quellen-Filter und „Zuletzt benutzt“ (je Browser). Was unter der neuen ID schon eingestellt ist, wird nicht überschrieben. Danach das alte Modul deaktivieren und löschen.
 
 ## Ablauf
-- **Start:** Neuer NSC · Monster abwandeln · Komplett würfeln · **Laden eröffnen** (nur mit Impcraft · Händler). Ablauf *Schnell* (Volk → Rolle → Übersicht) oder *Ausführlich* (alle Schritte einzeln).
+- **Start:** Neuer NSC · Monster abwandeln · Komplett würfeln · **Laden eröffnen** (nur mit Impcraft · Händler). Ablauf *Schnell* (Volk → Rolle → Übersicht) oder *Ausführlich* (alle Schritte einzeln). Geschlecht *zufällig*, *männlich* oder *weiblich* – bestimmt Name und Bild; bei „zufällig“ wird es je NSC neu gewürfelt, Monstervölker mit festem Geschlecht (z. B. Vetteln) setzen es selbst.
 - **Volk:** Völker, Monstervölker (58 Profile mit passenden Merkmalen) oder ein beliebiges Monster als Basis. Ohne Wahl wird nach der Völker-Häufigkeit gewürfelt.
 - **Rolle:** rund 260 Berufe und Kampf-Archetypen in 21 Kategorien, eigene Vorlagen oder frei Hintergrund und Klasse. Vorlagen setzen nie das Volk.
 - **Übersicht:** Name und Bilder würfeln, Fraktion und Gottheit, HG, aufklappbare Attribute, Wahlen, Zauber, Ausrüstung, Talente & Merkmale. Erstellen einzeln, „& nächster“ oder als Stapel mit Variation.
@@ -45,9 +45,10 @@ Bei jeder Händler-Rolle erscheint derselbe Abschnitt auch ohne die Kachel – d
 ## Lizenzen
 - Schrift **Spectral**: SIL Open Font License 1.1 (`assets/fonts/Spectral-OFL.txt`), lokal eingebunden.
 - Zierelemente (`assets/ui/`): eigene SVG-Grafiken, aus Impcraft · Landingpage übernommen.
-- Stimmungsbild (`assets/moods/`): KI-generiert (ChatGPT), frei verwendbar.
+- Stimmungsbild „NSC-Schmiede“ (`assets/moods/schmiede.jpg`): KI-generiert mit Magnific.
 - Alle Spielinhalte (Völker, Klassen, Zauber, Monster, Items) kommen aus deinen eigenen Kompendien; das Modul enthält keine Regeltexte.
 
 ## Änderungen
+- **0.23.0** – Geschlecht direkt auf der Startseite wählbar (zufällig / männlich / weiblich, gleiche Einstellung wie unter Standards) · Hinweis, wenn ein Monstervolk ein festes Geschlecht hat · neues Vollbild-Stimmungsbild „NSC-Schmiede“ statt des Stadtbilds.
 - **0.22.0** – Mehrsprachig Deutsch/Englisch (Sprachdateien `lang/de.json`, `lang/en.json`): gesamte Oberfläche, Meldungen, Dialoge, Einstellungen, Kategorien, Völkerprofile, Vorlagennamen, Biografie-Zeilen und Hinweise beim Aufbau · Prüfskript für die Sprachdateien.
 - **0.21.0** – Erste öffentliche Version unter dem Namen **impcraft-nscgenerator**: Look der Impcraft-Landingpage (Nachtblau, flache Goldlinien, eckige Kästen, Spectral) · Navigation mit eigenen Symbolen, im Fenster als Symbolleiste, ab 1300 px als breite Leiste · Umschalter Fenster/Vollbild · Laden eröffnen mit Impcraft · Händler (sobald dessen Schnittstelle `createMerchant` verfügbar ist) · Fraktionen über dnd5e-Fraktionsakteure mit Mitgliedschaft · eigenes Pantheon statt eingebauter Götter · keine Setting-Inhalte mehr im Modul · Export/Import aller Verwaltungsdaten · einmalige Übernahme der Einstellungen aus dem alten „nsc-generator“.

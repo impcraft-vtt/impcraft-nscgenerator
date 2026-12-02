@@ -328,6 +328,12 @@
         <i class="fa-solid fa-list-ol"></i> {{localize "NSCG.UI.Ausfuehrlich"}} <small>{{localize "NSCG.UI.AlleSchritteEinzeln"}}</small>
       </button>
     </div>
+    <div class="nscg-flow nscg-gender-toggle">
+      <span>{{localize "NSCG.UI.Geschlecht"}}</span>
+      <button type="button" class="nscg-flow-btn {{#if (eq state.nameGender "random")}}active{{/if}}" data-action="setGender" data-gender="random" data-tooltip="{{localize "NSCG.UI.GeschlechtZufallTip"}}"><i class="fa-solid fa-shuffle"></i> {{localize "NSCG.UI.Zufaellig"}}</button>
+      <button type="button" class="nscg-flow-btn {{#if (eq state.nameGender "m")}}active{{/if}}" data-action="setGender" data-gender="m"><i class="fa-solid fa-mars"></i> {{localize "NSCG.UI.Maennlich"}}</button>
+      <button type="button" class="nscg-flow-btn {{#if (eq state.nameGender "f")}}active{{/if}}" data-action="setGender" data-gender="f"><i class="fa-solid fa-venus"></i> {{localize "NSCG.UI.Weiblich"}}</button>
+    </div>
 
     <div class="nscg-divider"><span>{{localize "NSCG.UI.Suchen2"}}</span></div>
     <div class="nscg-search big">
@@ -697,7 +703,7 @@
         </div>
       </label>
       <div class="nscg-name-opts">
-        <select data-field="nameGender">
+        <select data-field="nameGender" {{#if genderFixed}}disabled data-tooltip="{{localize "NSCG.UI.GeschlechtFestTip" label=genderFixed}}"{{/if}}>
           <option value="random" {{#if (eq state.nameGender "random")}}selected{{/if}}>{{localize "NSCG.UI.MWZufaellig"}}</option>
           <option value="m" {{#if (eq state.nameGender "m")}}selected{{/if}}>{{localize "NSCG.UI.Maennlich"}}</option>
           <option value="f" {{#if (eq state.nameGender "f")}}selected{{/if}}>{{localize "NSCG.UI.Weiblich"}}</option>
